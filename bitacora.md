@@ -1,6 +1,6 @@
 # Bitácora
 
-**Nombre:**
+**Nombre:** Luis Gómez López
 
 Una entrada por sesión de trabajo. Escríbela tú; el agente no la redacta.
 

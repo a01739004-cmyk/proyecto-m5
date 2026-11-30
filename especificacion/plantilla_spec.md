@@ -2,7 +2,7 @@
 
 Llena esta plantilla ANTES de pedirle código al agente. Máximo una página. Si algo no está escrito aquí, el agente no puede adivinarlo.
 
-**Nombre:**
+**Nombre:** Luis Gómez López
 **Fecha:**
 
 ## 1. Pregunta
