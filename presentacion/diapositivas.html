@@ -55,80 +55,92 @@
            border:1px solid var(--linea); border-left:6px solid; border-radius:8px; padding:1.2vh .9vw; }
   .check .ico { font-family:Archivo; font-weight:800; font-size:2.6vh; }
   .pie { position:absolute; bottom:1.2vh; left:4vw; font-size:1.5vh; color:var(--gris); }
+  .lista { font-size:2.05vh; line-height:1.38; padding-left:1.1em; }
+  .lista > li { margin-bottom:.9vh; }
+  .lista ul { padding-left:1.1em; margin-top:.4vh; list-style:circle; }
+  .lista ul li { margin-bottom:.4vh; }
+  .lista b { color:var(--rojo); }
+  .lista code { font-family:"Source Sans 3"; font-weight:600; background:#efece4; padding:0 .3em; border-radius:3px; }
+  .grande { font-size:2.9vh; line-height:1.45; align-self:center; }
+  .grande > li { margin-bottom:2vh; }
+  .teus.chico .teus-anim { height:20vh; }
+  .teus.chico .globo { margin-bottom:6vh; font-size:1.95vh; }
 </style>
 </head>
 <body>
 
-<!-- 1 · DATOS -->
+<!-- 1 · LOS DATOS -->
 <section class="slide">
   <div class="num">1 · Los datos</div>
   <h1>¿Las gasolineras de Puebla se ponen de acuerdo <em>sin hablarse</em>?</h1>
-  <div class="cuerpo">
+  <div class="cuerpo" style="grid-template-columns: 38% 1fr">
     <div class="lado">
-      <div class="tarjetas">
-        <div class="tarjeta"><div class="cifra" style="color:var(--rojo)">604</div><div class="txt">gasolineras con ubicación</div></div>
-        <div class="tarjeta"><div class="cifra" style="color:var(--marino)">1,004</div><div class="txt">días de precios (2024–2026)</div></div>
-        <div class="tarjeta ancha"><div class="cifra" style="color:var(--marino);font-size:3.6vh">Diésel y premium</div><div class="txt">precio al público y costo en la terminal de Puebla · CNE</div></div>
-      </div>
-      <div class="teus">
-        <div class="globo" style="order:2">Cada punto es una gasolinera. Las <b>rojas</b> están en Puebla capital: ahí comparo a las <b>vecinas</b> (a 2 km o menos) contra las lejanas.</div>
+      <ul class="lista">
+        <li><b>Periodo:</b> 1 ene 2024 – 30 sep 2026 (1,004 días), precio diario por estación (CNE).</li>
+        <li><b>Estado de Puebla:</b> 592 estaciones con premium (520,846 obs.) y 478 con diésel (421,106 obs.), en 114 municipios.</li>
+        <li><b>Costo:</b> precio diario en la terminal de Puebla (TAR) de cada producto.</li>
+        <li><b>Filtros:</b> quito precios a más de $5 de la mediana de su estación (30 en premium, 15 en diésel). La sincronía usa solo Puebla capital: 185 estaciones con coordenadas.</li>
+        <li><b>3 cálculos:</b>
+          <ul>
+            <li>Cambio de precio: <code>|p<sub>t</sub> − p<sub>t−1</sub>| ≥ $0.10</code> → 22,281 en premium, 18,931 en diésel</li>
+            <li>Sincronía de un par: % de cambios que la otra acompaña en la misma dirección, mismo día ±1. Vecinas ≤ 2 km vs lejanas &gt; 5 km</li>
+            <li>Traslado: <code>Δ precio al público / Δ TAR semanal</code>, en choques de la TAR ≥ $0.20</li>
+          </ul>
+        </li>
+      </ul>
+      <div class="teus chico">
+        <div class="globo" style="order:2">Las <b>rojas</b> son Puebla capital; cada línea une dos vecinas.</div>
         <div class="teus-anim" role="img" aria-label="Teus explicando" style="--sprite:url(teus/Teus_sprite_06_explica.png);--dur:1.6s"></div>
       </div>
     </div>
     <div class="panel">
       <div class="ley">
-        <span><span class="pto" style="background:var(--rojo)"></span>Puebla capital (185)</span>
-        <span><span class="pto" style="background:#8a96a3"></span>Resto del estado</span>
-        <span style="color:var(--rojo)">━ vecinas ≤ 2 km</span>
+        <span><span class="pto" style="background:var(--rojo)"></span>Capital (185)</span>
+        <span><span class="pto" style="background:#8a96a3"></span>Resto</span>
+        <span style="color:var(--rojo)">━ vecinas</span>
         <button id="volar" style="background:var(--rojo)">▶ Volar</button>
-        <button id="zoom" style="margin-left:.5vw">Acercar a Puebla capital</button>
+        <button id="zoom" style="margin-left:.5vw">Acercar a la capital</button>
       </div>
       <div id="mapa"></div>
     </div>
   </div>
-  <div class="pie">Fuente: Comisión Nacional de Energía, datos abiertos de gasolinas y diésel. Mapa base © Esri / OpenStreetMap.</div>
+  <div class="pie">Fuente: Comisión Nacional de Energía, datos abiertos de gasolinas y diésel (2026). Mapa base © Esri / OpenStreetMap.</div>
 </section>
 
-<!-- 2 · RESULTADO -->
+<!-- 2 · LA GRÁFICA -->
 <section class="slide">
-  <div class="num">2 · El resultado</div>
-  <h1>Los precios suben como <em>cohete</em> y bajan como pluma</h1>
-  <div class="cuerpo">
+  <div class="num">2 · La gráfica</div>
+  <h1>Las subidas de la terminal llegan al público; <em>las bajadas no</em></h1>
+  <div class="cuerpo" style="grid-template-columns: 22% 1fr">
     <div class="lado">
-      <div class="tarjetas">
-        <div class="tarjeta"><div class="cifra" style="color:var(--rojo)">54 %</div><div class="txt">de cada <b>subida</b> llega al público en 2 semanas (diésel)</div></div>
-        <div class="tarjeta"><div class="cifra" style="color:var(--azul)">12 %</div><div class="txt">de cada <b>bajada</b> llega al público en 2 semanas (diésel)</div></div>
-        <div class="tarjeta ancha"><div class="txt" style="font-size:2vh;color:var(--pizarra)">Premium: <b style="color:var(--rojo)">58 %</b> de las subidas; tras las bajadas el precio <b>siguió subiendo</b>.</div></div>
-      </div>
       <div class="teus">
-        <div class="globo" style="order:2">¡Mira la línea <b style="color:var(--rojo)">roja</b>! Si sube el costo, suben rápido. Si baja, la línea <b style="color:var(--azul)">azul</b> casi no se mueve.</div>
         <div class="teus-anim" role="img" aria-label="Teus saltando sorprendido" style="--sprite:url(teus/Teus_sprite_05_salta.png);--dur:1s"></div>
       </div>
+      <div class="globo" style="margin:0">Línea <b>roja</b>: después de una subida. Línea <b style="color:var(--azul)">azul</b>: después de una bajada. Si el mercado fuera parejo, serían iguales.</div>
     </div>
     <div class="panel">
-      <img src="../sitio/figuras/asimetria_subidas_bajadas.png" alt="Traslado al público después de subidas y bajadas de la terminal">
-      <div class="cap">Fracción del cambio de la terminal que ya pasó al precio al público, semana por semana. 1 = se trasladó completo.</div>
+      <img src="../sitio/figuras/asimetria_subidas_bajadas.png" alt="Traslado acumulado al público después de subidas y bajadas de la terminal, diésel y premium">
+      <div class="cap">Fracción del choque semanal de la TAR (≥ $0.20) que ya pasó al precio promedio al público, semanas 0 a 4. 1 = traslado completo. Diésel: 38 subidas y 32 bajadas; premium: 34 y 31.</div>
     </div>
   </div>
 </section>
 
-<!-- 3 · ¿ES COLUSIÓN? -->
+<!-- 3 · HISTORIA DE RESULTADOS -->
 <section class="slide">
-  <div class="num">3 · ¿Es colusión?</div>
-  <h1>Apunta a colusión tácita, <em>pero no la prueba</em></h1>
-  <div class="cuerpo">
-    <div class="lado">
-      <div class="check" style="border-left-color:var(--azul)"><span class="ico" style="color:var(--azul)">✓</span><span><b>Apoya:</b> suben rápido y bajan lento. Nadie quiere ser la primera en bajar.</span></div>
-      <div class="check" style="border-left-color:var(--gris)"><span class="ico" style="color:var(--gris)">≈</span><span><b>Débil:</b> las vecinas cambian juntas solo un poco más que las lejanas.</span></div>
-      <div class="check" style="border-left-color:var(--rojo)"><span class="ico" style="color:var(--rojo)">✗</span><span><b>No prueba un acuerdo:</b> gasolina comprada cara o precios al alza también lo explican.</span></div>
-      <div class="teus">
-        <div class="globo" style="order:2">La diferencia entre precio y costo <b>la pagamos quienes cargamos</b>, y el diésel encarece el transporte de todo.</div>
-        <div class="teus-anim" role="img" aria-label="Teus respirando tranquilo" style="--sprite:url(teus/Teus_sprite_01_respira.png);--dur:1.4s"></div>
+  <div class="num">3 · Historia de resultados</div>
+  <h1>Suben como cohete, bajan como pluma, <em>pero no prueba un acuerdo</em></h1>
+  <div class="cuerpo" style="grid-template-columns: 1fr 26%">
+    <ul class="lista grande">
+      <li><b>Diésel:</b> a 2 semanas de un choque en la terminal, el precio al público trasladó el <b>54.4 %</b> de las 38 subidas y solo el <b style="color:var(--azul)">12.4 %</b> de las 32 bajadas. A 4 semanas: 69.1&nbsp;% contra −0.3&nbsp;%.</li>
+      <li><b>Premium:</b> trasladó el <b>58.1 %</b> de las 34 subidas a 2 semanas (99.0&nbsp;% a 4). Tras las 31 bajadas, el precio <b style="color:var(--azul)">siguió subiendo</b> (−20.6&nbsp;%).</li>
+      <li><b>Sincronía:</b> en premium, las vecinas acompañan el <b>18.5 %</b> de los cambios (1,186 pares) contra 16.7&nbsp;% de las lejanas (10,853 pares). En diésel, 13.3&nbsp;% (341) contra 12.6&nbsp;% (3,675). Sin pares del mismo dueño casi no cambia: 17.6&nbsp;% contra 16.0&nbsp;% en premium.</li>
+      <li><b>Lectura:</b> asimetría fuerte y sincronía extra pequeña. Es compatible con colusión tácita, pero inventarios caros o una tendencia al alza también lo explican.</li>
+    </ul>
+    <div class="lado" style="justify-content:center">
+      <div class="globo" style="margin:0 0 1vh">La diferencia entre precio y costo <b>la pagamos quienes cargamos</b>.</div>
+      <div class="teus" style="margin-top:0;justify-content:center">
+        <div class="teus-anim" role="img" aria-label="Teus respirando tranquilo" style="--sprite:url(teus/Teus_sprite_01_respira.png);--dur:1.4s;height:36vh"></div>
       </div>
-    </div>
-    <div class="panel">
-      <img src="../sitio/figuras/sincronia_vecinas_vs_lejanas.png" alt="Sincronía de vecinas contra lejanas, diésel y premium">
-      <div class="cap">De cada 100 cambios de precio, cuántos acompaña la otra estación el mismo día (±1). Premium: 18.5 vecinas contra 16.7 lejanas.</div>
     </div>
   </div>
   <div class="pie">Código y cifras: analisis/01_analisis.py · analisis/resultados/ · Teus, mascota del Tec de Monterrey.</div>
@@ -176,7 +188,7 @@
     await espera(1500);
     await volarA(capital, 2.5);              // estado → Puebla capital
     await lineasVisibles(true);
-    cerca = true; boton.textContent = 'Ver todo el estado';
+    cerca = true; boton.textContent = 'Ver estado';
     volando = false;
   }
 
@@ -186,7 +198,7 @@
     if (!cerca) lineasVisibles(false);
     await volarA(cerca ? capital : estado, 1.5);
     if (cerca) lineasVisibles(true);
-    this.textContent = cerca ? 'Ver todo el estado' : 'Acercar a Puebla capital';
+    this.textContent = cerca ? 'Ver estado' : 'Acercar a la capital';
   };
   document.getElementById('volar').onclick = vuelo;
 

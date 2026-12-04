@@ -10,7 +10,7 @@
 
 Las rojas son las de Puebla capital, donde comparo a las vecinas (2 km o menos) contra las lejanas.
 
-## Diapositiva 2: El resultado (60 segundos)
+## Diapositiva 2: La gráfica (60 segundos)
 
 **Di:**
 "El hallazgo principal: los precios suben como cohete y bajan como pluma. Cuando a la gasolinera le sube el costo en la terminal, en dos semanas ya subió más de la mitad, el 54 % en diésel. Cuando le baja el costo, solo baja el 12 %."
@@ -22,7 +22,9 @@ Las rojas son las de Puebla capital, donde comparo a las vecinas (2 km o menos) 
 
 "En premium es todavía más claro: después de que bajó el costo, el precio al público siguió subiendo."
 
-## Diapositiva 3: ¿Es colusión? (60 segundos)
+## Diapositiva 3: Historia de resultados (60 segundos)
+
+**Lee las cifras en este orden:** diésel (54.4 % de las subidas contra 12.4 % de las bajadas), premium (58.1 %, y tras las bajadas el precio siguió subiendo), sincronía (18.5 % de las vecinas contra 16.7 % de las lejanas) y lectura.
 
 **Di:**
 "¿Esto es colusión? El modelo de juegos repetidos dice que si las gasolineras valoran el futuro, a ninguna le conviene ser la primera en bajar el precio, porque las demás la castigarían bajando también. Eso encaja con 'suben rápido, bajan lento'."
