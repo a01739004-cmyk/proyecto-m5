@@ -75,6 +75,20 @@
                         border-top-color:var(--marino); border-bottom:0; }
   .flota { position:absolute; left:1.6vw; bottom:2.5vh; z-index:500; max-width:52%; pointer-events:none; }
   .flota .globo { background:rgba(255,255,255,.96); }
+  .globo.rota { transition:opacity .35s; min-height:9vh; }
+  .globo.rota.oculto { opacity:0; }
+  .par.vert .globo { order:-1; }
+  .par.vert .globo::after { left:50%; bottom:-12px; margin-left:-10px; border:10px solid transparent;
+                            border-top-color:var(--marino); border-bottom:0; }
+  .combi-escena { display:flex; flex-direction:column; align-items:center; gap:1.6vh; }
+  .combi-globo { font-size:1.85vh; margin:0; }
+  .combi { position:relative; width:100%; max-width:30vh; animation:combi-bache .6s ease-in-out infinite alternate; }
+  .combi svg { width:100%; display:block; position:relative; z-index:2; }
+  .combi .chofer { position:absolute; z-index:3; left:73.6%; top:26.5%; width:16.4%; height:22%; overflow:hidden; background:#cfe6f5; border-radius:3px; }
+  .combi .chofer .teus-anim { height:auto; width:190%; margin-left:-45%; margin-top:-12%; }
+  .combi svg rect:nth-of-type(5) { fill:transparent; }   /* parabrisas transparente para ver a Teus */
+  @keyframes combi-bache { from { transform:translateY(0) rotate(-.6deg); } to { transform:translateY(-4px) rotate(.6deg); } }
+  @media (prefers-reduced-motion: reduce) { .combi { animation:none; } }
 </style>
 </head>
 <body>
@@ -100,14 +114,10 @@
       </ul>
       <div class="par" style="margin-top:auto">
         <div class="teus-anim" role="img" aria-label="Teus gasolinero explicando" style="--sprite:url(teus/Teus_gas_sprite_06_explica.png);--dur:1.6s;--h:19vh"></div>
-        <div class="globo" style="--mb:6vh">Imagina <b>dos tienditas de paletas</b> frente a frente. Si ninguna baja el precio, las dos ganan más… ¡<b>sin hablarse</b>!</div>
+        <div class="globo rota" style="--mb:6vh" data-frases='["Imagina <b>dos tienditas de paletas</b> frente a frente. Si ninguna baja el precio, las dos ganan más… ¡<b>sin hablarse</b>!","Cada puntito del mapa es una gasolinera. Las <b>rojas</b> unidas por una línea son <b>vecinas</b>, como las dos tienditas.","Revisé <b>casi un millón</b> de precios, día por día, de 2024 a 2026. ¡Ni mi abuelita apunta tanto!"]'></div>
       </div>
     </div>
     <div class="panel" style="position:relative">
-      <div class="flota par">
-        <div class="teus-anim" role="img" aria-label="Teus gasolinero tranquilo" style="--sprite:url(teus/Teus_gas_sprite_01_respira.png);--dur:1.5s;--h:16vh"></div>
-        <div class="globo" style="--mb:4vh">Cada puntito es una gasolinera. Las <b>rojas</b> unidas por una línea son <b>vecinas</b>, como las dos tienditas.</div>
-      </div>
       <div class="ley">
         <span><span class="pto" style="background:var(--rojo)"></span>Capital (185)</span>
         <span><span class="pto" style="background:#8a96a3"></span>Resto</span>
@@ -129,11 +139,25 @@
     <div class="lado" style="justify-content:space-around">
       <div class="par">
         <div class="teus-anim" role="img" aria-label="Teus gasolinero saltando sorprendido" style="--sprite:url(teus/Teus_gas_sprite_05_salta.png);--dur:1s;--h:21vh"></div>
-        <div class="globo">Si a la gasolinera le <b>sube $1</b>, a ti te sube <b>54 centavos</b>. ¡Si le <b style="color:var(--azul)">baja $1</b>, a ti solo te baja <b style="color:var(--azul)">12</b>!</div>
+        <div class="globo rota" data-frases='["Si a la gasolinera le <b>sube $1</b>, a ti te sube <b>54 centavos</b>. ¡Si le <b style=\"color:var(--azul)\">baja $1</b>, a ti solo te baja <b style=\"color:var(--azul)\">12</b>!","Suben como <b>cohete</b> 🚀 (línea roja) y bajan como <b style=\"color:var(--azul)\">pluma</b> 🪶 (línea azul).","Si el mercado fuera parejo, las dos líneas se verían <b>iguales</b>. ¡Y no lo son!"]'></div>
       </div>
-      <div class="par">
-        <div class="teus-anim" role="img" aria-label="Teus gasolinero explicando" style="--sprite:url(teus/Teus_gas_sprite_06_explica.png);--dur:1.8s;--h:21vh"></div>
-        <div class="globo">Suben como <b>cohete</b> 🚀 (línea roja) y bajan como <b style="color:var(--azul)">pluma</b> 🪶 (línea azul).</div>
+      <div class="combi-escena">
+        <div class="globo abajo combi-globo">¡Subió el diésel y el pasaje también! 🚐 ¿Y cuando baja? Ahí la combi va como <b>tortuga</b> 🐢… <i>¡súbale, súbale, que hay lugares!</i></div>
+        <div class="combi">
+          <svg viewBox="0 0 220 120" aria-hidden="true">
+            <rect x="8" y="22" width="200" height="72" rx="18" fill="#f4f1ea" stroke="#1f2d3d" stroke-width="4"/>
+            <rect x="8" y="62" width="200" height="32" rx="6" fill="#2e8b57" stroke="#1f2d3d" stroke-width="4"/>
+            <rect x="28" y="32" width="38" height="26" rx="5" fill="#cfe6f5" stroke="#1f2d3d" stroke-width="3"/>
+            <rect x="74" y="32" width="38" height="26" rx="5" fill="#cfe6f5" stroke="#1f2d3d" stroke-width="3"/>
+            <rect x="160" y="30" width="40" height="30" rx="6" fill="#cfe6f5" stroke="#1f2d3d" stroke-width="3"/>
+            <rect x="120" y="34" width="32" height="56" rx="3" fill="none" stroke="#1f2d3d" stroke-width="3"/>
+            <rect x="196" y="70" width="12" height="9" rx="2" fill="#ffd166" stroke="#1f2d3d" stroke-width="2"/>
+            <text x="58" y="85" font-family="Archivo, sans-serif" font-weight="800" font-size="15" fill="#fff">RUTA 72 · DIÉSEL</text>
+            <circle cx="52" cy="98" r="16" fill="#1f2d3d"/><circle cx="52" cy="98" r="6" fill="#b8c2cc"/>
+            <circle cx="168" cy="98" r="16" fill="#1f2d3d"/><circle cx="168" cy="98" r="6" fill="#b8c2cc"/>
+          </svg>
+          <div class="chofer"><div class="teus-anim" role="img" aria-label="Teus manejando la combi" style="--sprite:url(teus/Teus_gas_sprite_06_explica.png);--dur:1.6s"></div></div>
+        </div>
       </div>
     </div>
     <div class="panel">
@@ -154,14 +178,10 @@
       <li><b>Sincronía:</b> en premium, las vecinas acompañan el <b>18.5 %</b> de los cambios (1,186 pares) contra 16.7&nbsp;% de las lejanas (10,853 pares). En diésel, 13.3&nbsp;% (341) contra 12.6&nbsp;% (3,675). Sin pares del mismo dueño casi no cambia: 17.6&nbsp;% contra 16.0&nbsp;% en premium.</li>
       <li><b>Lectura:</b> asimetría fuerte y sincronía extra pequeña. Es compatible con colusión tácita, pero inventarios caros o una tendencia al alza también lo explican.</li>
     </ul>
-    <div class="lado" style="justify-content:space-around">
-      <div class="par">
-        <div class="teus-anim" role="img" aria-label="Teus gasolinero tranquilo" style="--sprite:url(teus/Teus_gas_sprite_01_respira.png);--dur:1.4s;--h:21vh"></div>
-        <div class="globo">La diferencia la pagamos <b>los que cargamos gasolina</b>… y el diésel hace más caro todo lo que viaja en camión.</div>
-      </div>
-      <div class="par">
-        <div class="teus-anim" role="img" aria-label="Teus gasolinero pensando" style="--sprite:url(teus/Teus_gas_sprite_06_explica.png);--dur:2s;--h:21vh"></div>
-        <div class="globo">Es como ver a dos niños con la boca llena de <b>chocolate</b>: parece que se comieron el pastel, ¡pero <b>no lo podemos asegurar</b>!</div>
+    <div class="lado" style="justify-content:center">
+      <div class="par vert">
+        <div class="teus-anim" role="img" aria-label="Teus gasolinero tranquilo" style="--sprite:url(teus/Teus_gas_sprite_01_respira.png);--dur:1.4s;--h:30vh"></div>
+        <div class="globo rota" data-frases='["La diferencia la pagamos <b>los que cargamos gasolina</b>… y el diésel hace más caro todo lo que viaja en camión.","Es como ver a dos niños con la boca llena de <b>chocolate</b>: parece que se comieron el pastel, ¡pero <b>no lo podemos asegurar</b>!","Puede ser que tengan gasolina <b>comprada cara</b> o que todo iba <b>subiendo</b>. Por eso no lo prueba."]'></div>
       </div>
     </div>
   </div>
@@ -228,6 +248,16 @@
   // El vuelo arranca cuando el mapa se ve en pantalla (diapositiva 1 visible)
   new IntersectionObserver((e, obs) => { if (e[0].isIntersecting) { obs.disconnect(); vuelo(); } },
                            { threshold: 0.5 }).observe(document.getElementById('mapa'));
+
+  // Frases de Teus: cambian cada 5 segundos
+  document.querySelectorAll('.globo.rota').forEach(g => {
+    const frases = JSON.parse(g.dataset.frases); let k = 0;
+    g.innerHTML = frases[0];
+    setInterval(() => {
+      g.classList.add('oculto');
+      setTimeout(() => { k = (k + 1) % frases.length; g.innerHTML = frases[k]; g.classList.remove('oculto'); }, 350);
+    }, 5000);
+  });
 </script>
 </body>
 </html>
