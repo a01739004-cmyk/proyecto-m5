@@ -144,8 +144,30 @@ for ax, producto in zip(ejes, PRODUCTOS):
     ax.axhline(1, color="gray", lw=0.8, ls="--")
     ax.set_title(producto)
     ax.set_xlabel("Semanas después del choque")
+    ax.set_xticks(range(5))
 ejes[0].set_ylabel("Fracción del choque trasladada al público")
 ejes[0].legend(frameon=False)
 fig.suptitle("Traslado del precio en terminal al público: subidas contra bajadas")
 fig.tight_layout()
 fig.savefig(FIG / "asimetria_subidas_bajadas.png", dpi=150)
+
+# --- Figura 4 (presentación): mapa de estaciones y pares vecinos en Puebla capital ---
+est = estaciones[(estaciones.municipio == MUNICIPIO) & estaciones.latitud.notna()]
+vec = sinc[(sinc.tipo == "Vecinas") & (sinc.producto == "Premium")]
+fig, ax = plt.subplots(figsize=(6.5, 6.5))
+lat, lon = est.latitud.values, est.longitud.values
+for i in range(len(est)):
+    d = distancia_km(lat[i], lon[i], lat, lon)
+    for j in np.where((d <= VECINAS_KM) & (np.arange(len(est)) > i))[0]:
+        ax.plot([lon[i], lon[j]], [lat[i], lat[j]], color="#c0392b", lw=0.4, alpha=0.35)
+ax.scatter(lon, lat, s=14, color="#1f2d3d", zorder=3)
+ax.set_xlabel("Longitud (grados)")
+ax.set_ylabel("Latitud (grados)")
+ax.set_title(f"{len(est)} gasolineras en Puebla capital; líneas = pares a 2 km o menos")
+# Zoom a la mancha urbana: una estación con coordenadas fuera de la ciudad (probable error) queda fuera del encuadre
+ax.set_xlim(np.percentile(lon, 1) - 0.01, np.percentile(lon, 99) + 0.01)
+ax.set_ylim(np.percentile(lat, 1) - 0.01, np.percentile(lat, 99) + 0.01)
+ax.set_aspect(1 / np.cos(np.radians(np.median(lat))))
+fig.tight_layout()
+fig.savefig(FIG / "mapa_estaciones_puebla.png", dpi=150)
+print("pares vecinos premium:", len(vec))
