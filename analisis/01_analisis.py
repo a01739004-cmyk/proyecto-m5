@@ -1,0 +1,151 @@
+"""Sincronía entre vecinas y asimetría ante la terminal, diésel y premium (según la spec).
+
+Uso: python analisis/01_analisis.py
+Salidas: analisis/resultados/*.csv y sitio/figuras/*.png
+"""
+
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+RAIZ = Path(__file__).resolve().parent.parent
+RES = RAIZ / "analisis" / "resultados"
+FIG = RAIZ / "sitio" / "figuras"
+RES.mkdir(parents=True, exist_ok=True)
+FIG.mkdir(parents=True, exist_ok=True)
+
+UMBRAL_CAMBIO = 0.10  # pesos: cambio diario mínimo
+UMBRAL_TAR = 0.20  # pesos: choque semanal mínimo en la terminal
+VECINAS_KM, LEJANAS_KM = 2, 5
+MUNICIPIO = "Puebla"
+
+PRODUCTOS = {
+    "Diésel": (RAIZ / "datos_diesel/precios_diarios_puebla_diesel.csv",
+               RAIZ / "datos_diesel/precio_tar_puebla_diesel_2024_2026.csv", "Diesel"),
+    "Premium": (RAIZ / "datos/precios_diarios_puebla_premium.csv",
+                RAIZ / "datos/precio_tar_puebla_2024_2026.csv", "Premium"),
+}
+
+estaciones = pd.read_csv(RAIZ / "datos/estaciones_puebla.csv")
+
+
+def cargar_precios(ruta):
+    """Lee precios y quita los que están a más de 5 pesos de la mediana de su estación."""
+    p = pd.read_csv(ruta, parse_dates=["fecha"]).sort_values(["permiso", "fecha"])
+    mediana = p.groupby("permiso").precio.transform("median")
+    return p[(p.precio - mediana).abs() <= 5]
+
+
+def distancia_km(lat1, lon1, lat2, lon2):
+    """Distancia en línea recta (haversine) en km."""
+    lat1, lon1, lat2, lon2 = map(np.radians, (lat1, lon1, lat2, lon2))
+    a = np.sin((lat2 - lat1) / 2) ** 2 + np.cos(lat1) * np.cos(lat2) * np.sin((lon2 - lon1) / 2) ** 2
+    return 6371 * 2 * np.arcsin(np.sqrt(a))
+
+
+def fraccion_acompanada(cambios_a, cambios_b):
+    """Fracción de cambios de A que B acompaña en la misma dirección el mismo día o ±1."""
+    if not cambios_a:
+        return np.nan
+    hits = sum(any((f + pd.Timedelta(days=d), s) in cambios_b for d in (-1, 0, 1)) for f, s in cambios_a)
+    return hits / len(cambios_a)
+
+
+filas_sinc, filas_asim, series_ctx = [], [], {}
+
+for producto, (ruta_precios, ruta_tar, nombre_tar) in PRODUCTOS.items():
+    precios = cargar_precios(ruta_precios)
+
+    # --- Sincronía (municipio de Puebla, estaciones con coordenadas) ---
+    est = estaciones[(estaciones.municipio == MUNICIPIO) & estaciones.latitud.notna()]
+    p = precios[precios.permiso.isin(est.permiso)].copy()
+    p["dif"] = p.groupby("permiso").precio.diff()
+    p = p[p.dif.abs() >= UMBRAL_CAMBIO]
+    cambios = {k: set(zip(g.fecha, np.sign(g.dif))) for k, g in p.groupby("permiso")}
+    est = est[est.permiso.isin(cambios)].reset_index(drop=True)
+
+    for i in range(len(est)):
+        for j in range(i + 1, len(est)):
+            a, b = est.iloc[i], est.iloc[j]
+            d = distancia_km(a.latitud, a.longitud, b.latitud, b.longitud)
+            if VECINAS_KM < d <= LEJANAS_KM:
+                continue
+            s = np.nanmean([fraccion_acompanada(cambios[a.permiso], cambios[b.permiso]),
+                            fraccion_acompanada(cambios[b.permiso], cambios[a.permiso])])
+            filas_sinc.append({"producto": producto, "tipo": "Vecinas" if d <= VECINAS_KM else "Lejanas",
+                               "distancia_km": d, "mismo_dueno": a.razon_social == b.razon_social,
+                               "sincronia": s})
+
+    # --- Asimetría (todo el estado) ---
+    tar = pd.read_csv(ruta_tar, parse_dates=["fecha"])
+    tar = tar[tar.producto == nombre_tar].set_index("fecha").precio_tar
+    publico = precios.groupby("fecha").precio.mean()
+    series_ctx[producto] = (publico, tar)
+
+    tar_sem = tar.resample("W").last()
+    pub_sem = publico.resample("W").mean()
+    choque = tar_sem.diff()
+    for fecha, c in choque[choque.abs() >= UMBRAL_TAR].items():
+        k0 = pub_sem.index.get_loc(fecha)
+        if k0 < 1 or k0 + 4 >= len(pub_sem):
+            continue
+        base = pub_sem.iloc[k0 - 1]
+        for k in range(5):
+            filas_asim.append({"producto": producto, "tipo": "Subida" if c > 0 else "Bajada",
+                               "fecha_choque": fecha, "semana": k,
+                               "traslado": (pub_sem.iloc[k0 + k] - base) / c})
+
+sinc = pd.DataFrame(filas_sinc)
+asim = pd.DataFrame(filas_asim)
+sinc.to_csv(RES / "sincronia_pares.csv", index=False)
+asim.to_csv(RES / "asimetria_eventos.csv", index=False)
+
+resumen_sinc = pd.concat([
+    sinc.groupby(["producto", "tipo"]).sincronia.agg(["mean", "count"]).assign(muestra="todos"),
+    sinc[~sinc.mismo_dueno].groupby(["producto", "tipo"]).sincronia.agg(["mean", "count"]).assign(muestra="sin_mismo_dueno"),
+]).reset_index()
+resumen_asim = asim.groupby(["producto", "tipo", "semana"]).traslado.agg(["mean", "count"]).reset_index()
+resumen_sinc.to_csv(RES / "resumen_sincronia.csv", index=False)
+resumen_asim.to_csv(RES / "resumen_asimetria.csv", index=False)
+print(resumen_sinc.round(3).to_string(index=False))
+print(resumen_asim.round(3).to_string(index=False))
+
+# --- Figura 1: contexto ---
+fig, ejes = plt.subplots(2, 1, figsize=(9, 6), sharex=True)
+for ax, (producto, (publico, tar)) in zip(ejes, series_ctx.items()):
+    ax.plot(publico.index, publico, label="Precio promedio al público")
+    ax.plot(tar.index, tar, label="Precio en terminal (TAR Puebla)")
+    ax.set_title(producto)
+    ax.set_ylabel("Pesos por litro")
+ejes[0].legend(frameon=False)
+fig.suptitle("El precio al público sigue al de la terminal con un margen estable")
+fig.tight_layout()
+fig.savefig(FIG / "contexto_precio_vs_tar.png", dpi=150)
+
+# --- Figura 2: sincronía ---
+fig, ax = plt.subplots(figsize=(7, 4.5))
+tabla = resumen_sinc[resumen_sinc.muestra == "todos"].pivot(index="producto", columns="tipo", values="mean")
+tabla[["Vecinas", "Lejanas"]].plot.bar(ax=ax, rot=0, color=["#c0392b", "#95a5a6"])
+ax.set_ylabel("Fracción de cambios acompañados (0 a 1)")
+ax.set_xlabel("")
+ax.set_title("Sincronía de precios: vecinas (≤ 2 km) contra lejanas (> 5 km), Puebla")
+ax.legend(frameon=False)
+fig.tight_layout()
+fig.savefig(FIG / "sincronia_vecinas_vs_lejanas.png", dpi=150)
+
+# --- Figura 3: asimetría ---
+fig, ejes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
+for ax, producto in zip(ejes, PRODUCTOS):
+    for tipo, color in (("Subida", "#c0392b"), ("Bajada", "#2980b9")):
+        r = resumen_asim[(resumen_asim.producto == producto) & (resumen_asim.tipo == tipo)]
+        ax.plot(r.semana, r["mean"], marker="o", color=color, label=f"{tipo}s de la terminal")
+    ax.axhline(1, color="gray", lw=0.8, ls="--")
+    ax.set_title(producto)
+    ax.set_xlabel("Semanas después del choque")
+ejes[0].set_ylabel("Fracción del choque trasladada al público")
+ejes[0].legend(frameon=False)
+fig.suptitle("Traslado del precio en terminal al público: subidas contra bajadas")
+fig.tight_layout()
+fig.savefig(FIG / "asimetria_subidas_bajadas.png", dpi=150)

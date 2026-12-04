@@ -1,0 +1,9 @@
+producto,tipo,mean,count,muestra
+Diésel,Lejanas,0.12630932222782162,3675,todos
+Diésel,Vecinas,0.13290422569755306,341,todos
+Premium,Lejanas,0.16731896185099707,10853,todos
+Premium,Vecinas,0.1845200600749588,1186,todos
+Diésel,Lejanas,0.1261874397999956,3667,sin_mismo_dueno
+Diésel,Vecinas,0.13290422569755306,341,sin_mismo_dueno
+Premium,Lejanas,0.16013821852274104,10702,sin_mismo_dueno
+Premium,Vecinas,0.17595559656214005,1169,sin_mismo_dueno
