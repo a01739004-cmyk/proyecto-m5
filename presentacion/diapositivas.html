@@ -25,6 +25,11 @@
   /* Teus y su globo */
   .teus { display:flex; align-items:flex-end; gap:.8vw; margin-top:auto; }
   .teus img { height:30vh; width:auto; flex:none; }
+  /* Teus animado: tira de 8 cuadros (792×1145 px c/u); steps(8) recorre los cuadros sin brincos */
+  .teus-anim { height:30vh; aspect-ratio:792/1145; flex:none; background:var(--sprite) 0 0 / 800% 100% no-repeat;
+               animation:teus-cuadros var(--dur) steps(8) infinite; }
+  @keyframes teus-cuadros { to { background-position-x:114.2857%; } }
+  @media (prefers-reduced-motion: reduce) { .teus-anim { animation:none; } }
   .globo { position:relative; background:#fff; border:2px solid var(--marino); border-radius:14px;
            padding:1.4vh 1vw; font-size:2.15vh; line-height:1.3; margin-bottom:12vh; box-shadow:4px 4px 0 var(--marino); }
   .globo::after { content:""; position:absolute; left:-12px; bottom:2.5vh; border:10px solid transparent;
@@ -67,7 +72,7 @@
       </div>
       <div class="teus">
         <div class="globo" style="order:2">Cada punto es una gasolinera. Las <b>rojas</b> están en Puebla capital: ahí comparo a las <b>vecinas</b> (a 2 km o menos) contra las lejanas.</div>
-        <img src="teus/Teus_41_explica_1_habla_a.png" alt="Teus explicando">
+        <div class="teus-anim" role="img" aria-label="Teus explicando" style="--sprite:url(teus/Teus_sprite_06_explica.png);--dur:1.6s"></div>
       </div>
     </div>
     <div class="panel">
@@ -97,7 +102,7 @@
       </div>
       <div class="teus">
         <div class="globo" style="order:2">¡Mira la línea <b style="color:var(--rojo)">roja</b>! Si sube el costo, suben rápido. Si baja, la línea <b style="color:var(--azul)">azul</b> casi no se mueve.</div>
-        <img src="teus/Teus_36_salta_4_wow.png" alt="Teus sorprendido">
+        <div class="teus-anim" role="img" aria-label="Teus saltando sorprendido" style="--sprite:url(teus/Teus_sprite_05_salta.png);--dur:1s"></div>
       </div>
     </div>
     <div class="panel">
@@ -118,7 +123,7 @@
       <div class="check" style="border-left-color:var(--rojo)"><span class="ico" style="color:var(--rojo)">✗</span><span><b>No prueba un acuerdo:</b> gasolina comprada cara o precios al alza también lo explican.</span></div>
       <div class="teus">
         <div class="globo" style="order:2">La diferencia entre precio y costo <b>la pagamos quienes cargamos</b>, y el diésel encarece el transporte de todo.</div>
-        <img src="teus/Teus_48_explica_8_pensando.png" alt="Teus pensando">
+        <div class="teus-anim" role="img" aria-label="Teus respirando tranquilo" style="--sprite:url(teus/Teus_sprite_01_respira.png);--dur:1.4s"></div>
       </div>
     </div>
     <div class="panel">
