@@ -5,91 +5,113 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Colusión en gasolina</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+<script src="estaciones.js"></script>
 <style>
   :root { --tinta:#1f2d3d; --rojo:#c0392b; --azul:#2980b9; --gris:#5f6b76; --fondo:#fbfaf7; }
   * { box-sizing:border-box; margin:0; }
-  body { background:#222; font-family:"Source Sans 3",sans-serif; color:var(--tinta); }
-  .slide { display:none; width:100vw; height:100vh; background:var(--fondo); padding:3.5vh 4vw; flex-direction:column; }
-  .slide.activa { display:flex; }
-  h1 { font-family:Archivo,sans-serif; font-size:4.2vh; line-height:1.15; }
-  .etiqueta { font-family:Archivo; font-weight:600; color:var(--rojo); font-size:1.9vh; letter-spacing:.08em; text-transform:uppercase; margin-bottom:.8vh; }
-  .cuerpo { flex:1; display:grid; gap:2.5vw; margin-top:2.5vh; min-height:0; }
-  .dos { grid-template-columns: 1fr 1.25fr; }
-  .tres { grid-template-columns: 1fr 1fr 1fr; }
-  ul { font-size:2.5vh; line-height:1.45; padding-left:1.2em; }
-  li { margin-bottom:1.1vh; }
-  b { color:var(--rojo); }
-  img { width:100%; max-height:100%; object-fit:contain; min-height:0; }
-  .col { display:flex; flex-direction:column; min-height:0; gap:1.5vh; }
-  .cifra { font-family:Archivo; font-size:5.5vh; font-weight:700; line-height:1; }
-  .nota { font-size:1.8vh; color:var(--gris); }
-  .pie { font-size:1.6vh; color:var(--gris); margin-top:1vh; }
-  .caja { background:#fff; border-left:4px solid var(--rojo); padding:1.5vh 1.2vw; font-size:2.3vh; }
+  body { background:#2b2b2b; font-family:"Source Sans 3",sans-serif; color:var(--tinta); }
+  .slide { display:flex; flex-direction:column; width:100vw; height:100vh; background:var(--fondo); padding:4vh 4vw; margin-bottom:14px; }
+  .num { font-family:Archivo; font-weight:600; color:var(--rojo); font-size:2vh; letter-spacing:.1em; text-transform:uppercase; }
+  h1 { font-family:Archivo,sans-serif; font-size:5vh; line-height:1.1; margin:.6vh 0 2.5vh; }
+  .cuerpo { flex:1; display:grid; grid-template-columns: 1fr 2.2fr; gap:3vw; min-height:0; }
+  .lado { display:flex; flex-direction:column; justify-content:center; gap:3vh; }
+  .dato .cifra { font-family:Archivo; font-weight:700; font-size:6.5vh; line-height:1; }
+  .dato .txt { font-size:2.3vh; color:var(--gris); }
+  .frase { font-size:2.8vh; line-height:1.35; }
+  .frase b { color:var(--rojo); }
+  img { width:100%; height:100%; object-fit:contain; min-height:0; }
+  #mapa { width:100%; height:100%; border-radius:6px; }
+  .leyenda { font-size:1.9vh; color:var(--gris); line-height:1.6; }
+  .pto { display:inline-block; width:1.4vh; height:1.4vh; border-radius:50%; vertical-align:middle; margin-right:.4em; }
+  button { font:600 2vh Archivo; background:var(--tinta); color:#fff; border:0; padding:1vh 1.2vw; border-radius:4px; cursor:pointer; align-self:flex-start; }
+  .pie { font-size:1.6vh; color:var(--gris); margin-top:1.5vh; }
 </style>
 </head>
 <body>
 
-<section class="slide activa">
-  <div class="etiqueta">1 · Datos</div>
-  <h1>¿Las gasolineras de Puebla se mueven juntas y suben más rápido de lo que bajan?</h1>
-  <div class="cuerpo dos">
-    <div class="col">
-      <ul>
-        <li>Precio diario por estación, <b>CNE</b>, ene 2024 – sep 2026.</li>
-        <li><b>Premium:</b> 592 estaciones. <b>Diésel:</b> 478, descargado con autorización y validado al 100 % contra los datos del curso.</li>
-        <li>Precio en la <b>terminal (TAR) de Puebla</b>: el costo común de todas.</li>
-        <li>Sincronía en <b>Puebla capital</b>: 185 estaciones con coordenadas. Vecinas ≤ 2 km, lejanas &gt; 5 km.</li>
-        <li>Modelo: juego repetido. Con δ alto, bajar el precio no conviene porque el castigo dura para siempre → precio arriba del costo.</li>
-      </ul>
+<!-- 1 · DATOS -->
+<section class="slide">
+  <div class="num">1 · Los datos</div>
+  <h1>¿Las gasolineras de Puebla se ponen de acuerdo sin hablarse?</h1>
+  <div class="cuerpo">
+    <div class="lado">
+      <div class="dato"><div class="cifra">604</div><div class="txt">gasolineras del estado en el mapa</div></div>
+      <div class="dato"><div class="cifra">2024–2026</div><div class="txt">precio de cada día, de cada estación (CNE)</div></div>
+      <div class="dato"><div class="cifra">Diésel y premium</div><div class="txt">y lo que les cuesta en la terminal de Puebla</div></div>
+      <div class="leyenda">
+        <span class="pto" style="background:#c0392b"></span>Puebla capital (185)<br>
+        <span class="pto" style="background:#8a96a3"></span>Resto del estado<br>
+        <span style="color:#c0392b">—</span> Vecinas: a 2 km o menos
+      </div>
+      <button id="zoom">Acercar a Puebla capital</button>
     </div>
-    <div class="col"><img src="../sitio/figuras/mapa_estaciones_puebla.png" alt="Mapa de gasolineras en Puebla capital con líneas entre pares a 2 km o menos"></div>
+    <div id="mapa"></div>
   </div>
-  <div class="pie">Fuente: Comisión Nacional de Energía, datos abiertos de gasolinas y diésel (2026).</div>
+  <div class="pie">Fuente: Comisión Nacional de Energía, datos abiertos de gasolinas y diésel. Mapa base © Esri / OpenStreetMap.</div>
 </section>
 
+<!-- 2 · RESULTADO -->
 <section class="slide">
-  <div class="etiqueta">2 · Resultados</div>
-  <h1>Las subidas de la terminal llegan al público; las bajadas casi no</h1>
-  <div class="cuerpo dos">
-    <div class="col">
-      <div class="caja"><div class="nota">Traslado a 2 semanas · Diésel</div>
-        <span class="cifra" style="color:var(--rojo)">54 %</span> subidas &nbsp;·&nbsp; <span class="cifra" style="color:var(--azul)">12 %</span> bajadas</div>
-      <div class="caja"><div class="nota">Traslado a 2 semanas · Premium</div>
-        <span class="cifra" style="color:var(--rojo)">58 %</span> subidas &nbsp;·&nbsp; <span class="cifra" style="color:var(--azul)">−21 %</span> bajadas</div>
-      <div class="caja"><div class="nota">Sincronía vecinas vs. lejanas</div>
-        Diésel 13.3 % vs 12.6 % · Premium 18.5 % vs 16.7 %<br><span class="nota">Diferencia pequeña; se mantiene sin pares del mismo dueño.</span></div>
+  <div class="num">2 · El resultado</div>
+  <h1>Suben como cohete, bajan como pluma</h1>
+  <div class="cuerpo">
+    <div class="lado">
+      <div class="frase">Cuando a la gasolinera le cambia el costo en la terminal, a las <b>2 semanas</b> el precio al público refleja:</div>
+      <div class="dato"><div class="cifra" style="color:var(--rojo)">54 %</div><div class="txt">de las <b>subidas</b> (diésel)</div></div>
+      <div class="dato"><div class="cifra" style="color:var(--azul)">12 %</div><div class="txt">de las <b>bajadas</b> (diésel)</div></div>
+      <div class="frase" style="font-size:2.3vh">En premium es aún más marcado: 58 % de las subidas, y tras las bajadas el precio <b>siguió subiendo</b>.</div>
     </div>
-    <div class="col">
-      <img src="../sitio/figuras/asimetria_subidas_bajadas.png" alt="Traslado acumulado después de subidas y bajadas de la terminal">
-      <img src="../sitio/figuras/sincronia_vecinas_vs_lejanas.png" alt="Sincronía de vecinas contra lejanas" style="max-height:38vh">
-    </div>
+    <img src="../sitio/figuras/asimetria_subidas_bajadas.png" alt="Traslado acumulado al público después de subidas y bajadas de la terminal">
   </div>
 </section>
 
+<!-- 3 · ¿ES COLUSIÓN? -->
 <section class="slide">
-  <div class="etiqueta">3 · Gráfica y conclusión</div>
-  <h1>El precio al público sigue a la terminal hacia arriba, no hacia abajo</h1>
-  <div class="cuerpo dos">
-    <div class="col">
-      <ul>
-        <li>Las dos predicciones van en la dirección de la <b>colusión tácita</b>: asimetría clara, sincronía extra pequeña.</li>
-        <li>Problema público: la diferencia entre precio y costo la pagan los consumidores; el diésel encarece el transporte.</li>
-        <li><b>Límites:</b> no prueba un acuerdo. Inventarios caros y una tendencia general al alza también producen asimetría (premium sube incluso tras bajadas).</li>
-      </ul>
+  <div class="num">3 · ¿Es colusión?</div>
+  <h1>Apunta a colusión tácita, pero no la prueba</h1>
+  <div class="cuerpo">
+    <div class="lado">
+      <div class="frase">✔ <b>Apoya:</b> suben rápido y bajan lento; nadie quiere ser la primera en bajar.</div>
+      <div class="frase">≈ <b>Débil:</b> las vecinas cambian juntas solo un poco más que las lejanas (18.5 % contra 16.7 % en premium).</div>
+      <div class="frase">✘ <b>No prueba un acuerdo:</b> gasolina comprada cara o una tendencia al alza también lo explican.</div>
+      <div class="frase" style="font-size:2.3vh;color:var(--gris)">La diferencia entre precio y costo la paga quien carga: el diésel encarece el transporte de todo.</div>
     </div>
-    <div class="col"><img src="../sitio/figuras/contexto_precio_vs_tar.png" alt="Precio promedio al público y precio en terminal, diésel y premium"></div>
+    <img src="../sitio/figuras/sincronia_vecinas_vs_lejanas.png" alt="Sincronía de vecinas contra lejanas, diésel y premium">
   </div>
-  <div class="pie">Código y datos: analisis/01_analisis.py · cifras en analisis/resultados/</div>
+  <div class="pie">Código y cifras: analisis/01_analisis.py · analisis/resultados/</div>
 </section>
 
 <script>
-  const s = document.querySelectorAll('.slide'); let i = 0;
-  const ir = n => { s[i].classList.remove('activa'); i = Math.max(0, Math.min(s.length - 1, n)); s[i].classList.add('activa'); };
-  document.addEventListener('keydown', e => {
-    if (['ArrowRight','PageDown',' '].includes(e.key)) ir(i + 1);
-    if (['ArrowLeft','PageUp'].includes(e.key)) ir(i - 1);
-  });
-  document.addEventListener('click', e => ir(e.clientX > innerWidth / 2 ? i + 1 : i - 1));
+  const mapa = L.map('mapa', { zoomControl: true, scrollWheelZoom: false });
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Mapa base © Esri, HERE, Garmin, © OpenStreetMap', maxZoom: 16
+  }).addTo(mapa);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 }).addTo(mapa);
+
+  const capa = L.featureGroup().addTo(mapa);
+  PARES_VECINAS.forEach(p => L.polyline(p, { color: '#c0392b', weight: 1, opacity: 0.35 }).addTo(capa));
+  ESTACIONES.forEach(e => L.circleMarker([e.lat, e.lon], {
+    radius: e.capital ? 4 : 3, weight: 0, fillOpacity: 0.85,
+    fillColor: e.capital ? '#c0392b' : '#8a96a3'
+  }).bindTooltip(`${e.mun}<br>${e.op}${e.diesel ? '<br>vende diésel' : ''}`).addTo(capa));
+
+  // Vista del estado sin el punto aislado de coordenadas dudosas: usa percentiles
+  const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(p * (s.length - 1))]; };
+  const lats = ESTACIONES.map(e => e.lat), lons = ESTACIONES.map(e => e.lon);
+  const estado = [[q(lats, .005), q(lons, .005)], [q(lats, .995), q(lons, .995)]];
+  mapa.fitBounds(estado, { padding: [20, 20] });
+
+  const cap = ESTACIONES.filter(e => e.capital);
+  const capital = [[q(cap.map(e => e.lat), .02), q(cap.map(e => e.lon), .02)],
+                   [q(cap.map(e => e.lat), .98), q(cap.map(e => e.lon), .98)]];
+  let cerca = false;
+  document.getElementById('zoom').onclick = function () {
+    cerca = !cerca;
+    mapa.flyToBounds(cerca ? capital : estado, { padding: [20, 20] });
+    this.textContent = cerca ? 'Ver todo el estado' : 'Acercar a Puebla capital';
+  };
 </script>
 </body>
 </html>
