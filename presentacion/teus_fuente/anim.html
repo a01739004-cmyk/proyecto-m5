@@ -22,9 +22,10 @@ const C = {
   horn:'#EADFC8', hornL:'#F5EEDF', hornD:'#CDBB98', hornDD:'#B39F7A',
   muz:'#EEE5D3', muzD:'#D9CCB4', nose:'#5A3B2C',
   eyeW:'#FFFFFF', pupil:'#1A1A24',
-  shirt:'#c0392b', shirtL:'#d9534f', shirtD:'#962d22',   // uniforme de gasolinero (rojo)
-  refl:'#E8E8E8', reflD:'#BDBDBD',                         // franja reflejante
-  short:'#1f2d3d', shortL:'#2b3d52',                       // pantalón azul marino
+  shirt:'#00704A', shirtL:'#0A8558', shirtD:'#005235',   // uniforme verde estilo Pemex
+  refl:'#F2F2F2', reflD:'#C8102E',                         // franja blanca con filo rojo
+  rojo:'#C8102E',
+  short:'#1C2B22', shortL:'#26382C',                       // pantalón verde muy oscuro
   shoe:'#2B2E36', shoeL:'#3A3E48', sole:'#F2F2F2',
   mouth:'#2A1414', tongue:'#D2405A', teeth:'#FFFFFF',
   yel:'#FFC93C', yelD:'#E0A91C', blue:'#2F7BFF', blueD:'#1F5BD0', white:'#FFFFFF', ink:'#16234A'
@@ -193,9 +194,9 @@ const t2 = box(1.4,1.6,1.6,{all:solid(C.mane,C.maneL,'#341E10')}); t2.position.s
 const t3 = box(1.4,1.4,1.6,{all:solid(C.maneL,C.mane,'#341E10')}); t3.position.set(1.2,4.5,0.6); headG.add(t3);
 
 // gorra de gasolinero: corona roja + visera
-const gorra = box(8.5,1.7,8.5,{all:solid(C.shirt,C.shirtL,C.shirtD), front:(x,w,h)=>{px(x,0,0,C.shirt,w,h);px(x,0,h-1,C.refl,w,1);}});
+const gorra = box(8.5,1.7,8.5,{all:(x,w,h)=>{px(x,0,0,C.shirt,w,h);px(x,0,h-1,C.rojo,w,1);}, front:(x,w,h)=>{px(x,0,0,C.shirt,w,h);px(x,0,h-1,C.rojo,w,1);px(x,0,h-2,C.refl,w,1);}});
 gorra.position.set(0,4.75,0); headG.add(gorra);
-const visera = box(8.5,0.45,3.2,{all:solid(C.shirtD,C.shirtD,C.shirtD)});
+const visera = box(8.5,0.45,3.2,{all:solid(C.rojo,C.rojo,C.rojo)});
 visera.position.set(0,4.05,5.6); headG.add(visera);
 
 // ears

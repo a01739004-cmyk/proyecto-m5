@@ -80,15 +80,6 @@
   .par.vert .globo { order:-1; }
   .par.vert .globo::after { left:50%; bottom:-12px; margin-left:-10px; border:10px solid transparent;
                             border-top-color:var(--marino); border-bottom:0; }
-  .combi-escena { display:flex; flex-direction:column; align-items:center; gap:1.6vh; }
-  .combi-globo { font-size:1.85vh; margin:0; }
-  .combi { position:relative; width:100%; max-width:30vh; animation:combi-bache .6s ease-in-out infinite alternate; }
-  .combi svg { width:100%; display:block; position:relative; z-index:2; }
-  .combi .chofer { position:absolute; z-index:3; left:73.6%; top:26.5%; width:16.4%; height:22%; overflow:hidden; background:#cfe6f5; border-radius:3px; }
-  .combi .chofer .teus-anim { height:auto; width:190%; margin-left:-45%; margin-top:-12%; }
-  .combi svg rect:nth-of-type(5) { fill:transparent; }   /* parabrisas transparente para ver a Teus */
-  @keyframes combi-bache { from { transform:translateY(0) rotate(-.6deg); } to { transform:translateY(-4px) rotate(.6deg); } }
-  @media (prefers-reduced-motion: reduce) { .combi { animation:none; } }
 </style>
 </head>
 <body>
@@ -136,28 +127,10 @@
   <div class="num">2 · La gráfica</div>
   <h1>Las subidas de la terminal llegan al público; <em>las bajadas no</em></h1>
   <div class="cuerpo" style="grid-template-columns: 30% 1fr">
-    <div class="lado" style="justify-content:space-around">
-      <div class="par">
-        <div class="teus-anim" role="img" aria-label="Teus gasolinero saltando sorprendido" style="--sprite:url(teus/Teus_gas_sprite_05_salta.png);--dur:1s;--h:21vh"></div>
+    <div class="lado" style="justify-content:center">
+      <div class="par vert">
+        <div class="teus-anim" role="img" aria-label="Teus gasolinero saltando sorprendido" style="--sprite:url(teus/Teus_gas_sprite_05_salta.png);--dur:1s;--h:30vh"></div>
         <div class="globo rota" data-frases='["Si a la gasolinera le <b>sube $1</b>, a ti te sube <b>54 centavos</b>. ¡Si le <b style=\"color:var(--azul)\">baja $1</b>, a ti solo te baja <b style=\"color:var(--azul)\">12</b>!","Suben como <b>cohete</b> 🚀 (línea roja) y bajan como <b style=\"color:var(--azul)\">pluma</b> 🪶 (línea azul).","Si el mercado fuera parejo, las dos líneas se verían <b>iguales</b>. ¡Y no lo son!"]'></div>
-      </div>
-      <div class="combi-escena">
-        <div class="globo abajo combi-globo">¡Subió el diésel y el pasaje también! 🚐 ¿Y cuando baja? Ahí la combi va como <b>tortuga</b> 🐢… <i>¡súbale, súbale, que hay lugares!</i></div>
-        <div class="combi">
-          <svg viewBox="0 0 220 120" aria-hidden="true">
-            <rect x="8" y="22" width="200" height="72" rx="18" fill="#f4f1ea" stroke="#1f2d3d" stroke-width="4"/>
-            <rect x="8" y="62" width="200" height="32" rx="6" fill="#2e8b57" stroke="#1f2d3d" stroke-width="4"/>
-            <rect x="28" y="32" width="38" height="26" rx="5" fill="#cfe6f5" stroke="#1f2d3d" stroke-width="3"/>
-            <rect x="74" y="32" width="38" height="26" rx="5" fill="#cfe6f5" stroke="#1f2d3d" stroke-width="3"/>
-            <rect x="160" y="30" width="40" height="30" rx="6" fill="#cfe6f5" stroke="#1f2d3d" stroke-width="3"/>
-            <rect x="120" y="34" width="32" height="56" rx="3" fill="none" stroke="#1f2d3d" stroke-width="3"/>
-            <rect x="196" y="70" width="12" height="9" rx="2" fill="#ffd166" stroke="#1f2d3d" stroke-width="2"/>
-            <text x="58" y="85" font-family="Archivo, sans-serif" font-weight="800" font-size="15" fill="#fff">RUTA 72 · DIÉSEL</text>
-            <circle cx="52" cy="98" r="16" fill="#1f2d3d"/><circle cx="52" cy="98" r="6" fill="#b8c2cc"/>
-            <circle cx="168" cy="98" r="16" fill="#1f2d3d"/><circle cx="168" cy="98" r="6" fill="#b8c2cc"/>
-          </svg>
-          <div class="chofer"><div class="teus-anim" role="img" aria-label="Teus manejando la combi" style="--sprite:url(teus/Teus_gas_sprite_06_explica.png);--dur:1.6s"></div></div>
-        </div>
       </div>
     </div>
     <div class="panel">
