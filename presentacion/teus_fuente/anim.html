@@ -1,0 +1,283 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{display:block}</style>
+</head><body>
+<script type="module">
+import * as THREE from './three.module.js';
+const q = new URLSearchParams(location.search);
+const FR = (await (await fetch('frames.json')).json())[+(q.get('f')||0)];
+const EX = {
+ feliz:['open','normal','open'], parpadeo:['closed','normal','open'], risa:['happy','up','grin'],
+ guino:['wink','normal','smile'], wow:['wide','up','o'], decidido:['half','angry','grin'],
+ habla_a:['open','normal','talk'], habla_b:['open','normal','smile'], grito:['happy','up','shout'],
+ triste:['open','sad','sad'], mira_izq:['look_l','normal','smile'], mira_der:['look_r','normal','smile'],
+ esfuerzo:['closed','angry','grin'], pensando:['look_up','sad','flat']
+}[FR.expr];
+const W = +(q.get('w')||1100), H = +(q.get('h')||1200);
+
+// ---------- palette ----------
+const C = {
+  fur:'#B4834F', furL:'#C69660', furD:'#97693A', furDD:'#7A5430',
+  mane:'#4A2C19', maneL:'#5E3A22',
+  horn:'#EADFC8', hornL:'#F5EEDF', hornD:'#CDBB98', hornDD:'#B39F7A',
+  muz:'#EEE5D3', muzD:'#D9CCB4', nose:'#5A3B2C',
+  eyeW:'#FFFFFF', pupil:'#1A1A24',
+  shirt:'#c0392b', shirtL:'#d9534f', shirtD:'#962d22',   // uniforme de gasolinero (rojo)
+  refl:'#E8E8E8', reflD:'#BDBDBD',                         // franja reflejante
+  short:'#1f2d3d', shortL:'#2b3d52',                       // pantalón azul marino
+  shoe:'#2B2E36', shoeL:'#3A3E48', sole:'#F2F2F2',
+  mouth:'#2A1414', tongue:'#D2405A', teeth:'#FFFFFF',
+  yel:'#FFC93C', yelD:'#E0A91C', blue:'#2F7BFF', blueD:'#1F5BD0', white:'#FFFFFF', ink:'#16234A'
+};
+
+// ---------- seeded noise ----------
+let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+
+function tex(w, h, paint){
+  const c = document.createElement('canvas'); c.width=w; c.height=h;
+  const x = c.getContext('2d'); paint(x,w,h);
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter;
+  t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps=false;
+  return t;
+}
+const px = (x,cx,cy,col,w=1,h=1)=>{x.fillStyle=col;x.fillRect(cx,cy,w,h);};
+function fur(x,w,h,base=C.fur,light=C.furL,dark=C.furD,dens=.28){
+  px(x,0,0,base,w,h);
+  for(let i=0;i<w;i++)for(let j=0;j<h;j++){const r=rnd(); if(r<dens/2)px(x,i,j,light); else if(r<dens)px(x,i,j,dark);}
+}
+const mat = t => new THREE.MeshLambertMaterial({map:t});
+// faces order: +x, -x, +y, -y, +z(front), -z
+function box(w,h,d,faces,res=2){
+  const g = new THREE.BoxGeometry(w,h,d);
+  const dims = [[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
+  const keys = ['right','left','top','bottom','front','back'];
+  const mats = keys.map((k,i)=>{
+    const [fw,fh]=dims[i]; const P = faces[k]||faces.all||faces.left||faces.front;
+    return mat(tex(Math.max(1,Math.round(fw*res)),Math.max(1,Math.round(fh*res)),P));
+  });
+  const m = new THREE.Mesh(g,mats); return m;
+}
+const solid = (col,l,d)=> (x,w,h)=>fur(x,w,h,col,l||col,d||col,.25);
+
+// ---------- face ----------
+function face(expr){
+  return (x,w,h)=>{ // 16x16
+    fur(x,w,h);
+    // darker forehead band + cheeks shading
+    for(let i=0;i<16;i++){ if(rnd()<.5)px(x,i,0,C.furD); if(rnd()<.4)px(x,i,1,C.furD); }
+    // brows (determined, slanted)
+    const B=EX[1];
+    if(B==='normal'){ px(x,1,3,C.mane,5,1); px(x,5,2,C.mane,2,1); px(x,10,3,C.mane,5,1); px(x,9,2,C.mane,2,1); }
+    if(B==='angry'){ px(x,1,2,C.mane,3,1); px(x,3,3,C.mane,3,1); px(x,5,4,C.mane,1,1); px(x,12,2,C.mane,3,1); px(x,10,3,C.mane,3,1); px(x,10,4,C.mane,1,1); }
+    if(B==='sad'){ px(x,1,3,C.mane,3,1); px(x,3,2,C.mane,3,1); px(x,5,1,C.mane,1,1); px(x,12,3,C.mane,3,1); px(x,10,2,C.mane,3,1); px(x,10,1,C.mane,1,1); }
+    if(B==='up'){ px(x,1,1,C.mane,5,1); px(x,10,1,C.mane,5,1); }
+    // eyes
+    const eye=(ex,closed)=>{
+      if(closed){ px(x,ex,6,C.pupil,4,1); px(x,ex,5,C.pupil,1,1); px(x,ex+3,5,C.pupil,1,1); return; }
+      px(x,ex,4,C.eyeW,4,4); px(x,ex+1,5,C.pupil,2,3); px(x,ex+2,5,C.eyeW,1,1);
+      px(x,ex,4,C.furD,4,1);
+    };
+    const E=EX[0];
+    const eyeT=(ex,t)=>{
+      if(t==='closed'||t==='wink'){ eye(ex,true); return; }
+      if(t==='happy'){ px(x,ex,6,C.pupil,1,1); px(x,ex+1,5,C.pupil,2,1); px(x,ex+3,6,C.pupil,1,1); return; }
+      if(t==='wide'){ px(x,ex,3,C.eyeW,4,5); px(x,ex+1,4,C.pupil,2,2); px(x,ex+1,4,C.eyeW,1,1); return; }
+      eye(ex,false);
+      if(t==='half'){ px(x,ex,4,C.furD,4,2); }
+      if(t==='look_l'){ px(x,ex+1,5,C.eyeW,2,3); px(x,ex,5,C.pupil,2,3); px(x,ex,5,C.eyeW,1,1); }
+      if(t==='look_r'){ px(x,ex+1,5,C.eyeW,2,3); px(x,ex+2,5,C.pupil,2,3); px(x,ex+3,5,C.eyeW,1,1); }
+      if(t==='look_up'){ px(x,ex+1,5,C.eyeW,2,3); px(x,ex+1,4,C.pupil,2,2); }
+    };
+    eyeT(2, E==='wink'?'open':E); eyeT(10, E);
+    // muzzle base area (drawn on head too, snout box covers center)
+    px(x,4,10,C.muz,8,6);
+    px(x,3,11,C.muz,1,5); px(x,12,11,C.muz,1,5);
+  };
+}
+function snoutFront(expr){
+  return (x,w,h)=>{ // 12x8
+    px(x,0,0,C.muz,w,h);
+    for(let i=0;i<w;i++)for(let j=0;j<h;j++) if(rnd()<.12)px(x,i,j,C.muzD);
+    // nose
+    px(x,3,0,C.nose,6,2); px(x,4,2,C.nose,4,1);
+    const M=EX[2];
+    if(M==='o'){ px(x,4,4,C.mouth,4,4); px(x,5,6,C.tongue,2,1); }
+    if(M==='open'){ px(x,2,4,C.mouth,8,3); px(x,2,4,C.teeth,8,1); px(x,4,6,C.tongue,4,1); px(x,3,7,C.mouth,6,1);}
+    if(M==='grin'){ px(x,1,4,C.mouth,10,3); px(x,1,4,C.teeth,10,2); px(x,2,6,C.mouth,8,1);}
+    if(M==='smile'){ px(x,2,4,C.mouth,1,1); px(x,3,5,C.mouth,6,1); px(x,9,4,C.mouth,1,1);}
+    if(M==='talk'){ px(x,3,4,C.mouth,6,2); px(x,4,5,C.tongue,4,1);}
+    if(M==='flat'){ px(x,3,5,C.mouth,6,1);}
+    if(M==='sad'){ px(x,3,5,C.mouth,6,1); px(x,2,6,C.mouth,1,1); px(x,9,6,C.mouth,1,1);}
+    if(M==='shout'){ px(x,2,3,C.mouth,8,5); px(x,2,3,C.teeth,8,1); px(x,3,6,C.tongue,6,2);}
+  };
+}
+
+// ---------- build character ----------
+const root = new THREE.Group();
+
+const legs={}; const upper=new THREE.Group(); upper.position.y=12; root.add(upper);
+// legs (shorts + fur + shoes)
+function legTex(side){
+  return (x,w,h)=>{ // 8 wide x 24 tall
+    fur(x,w,h);
+    px(x,0,0,C.short,w,18); for(let i=0;i<w;i++) if(rnd()<.3)px(x,i,Math.floor(rnd()*18),C.shortL);
+    px(x,0,12,C.refl,w,1);  // franja reflejante en el pantalón
+    px(x,0,18,C.shoe,w,5); px(x,0,18,C.shoeL,w,1); px(x,0,22,C.sole,w,2);
+    if(side==='front'){ px(x,2,19,C.sole,4,1); px(x,2,20,C.shoeL,4,1);}
+    if(side==='right'||side==='left'){ px(x,1,20,C.sole,6,1);}
+  };
+}
+for(const s of [-1,1]){
+  const L = box(3.8,12,4,{front:legTex('front'),back:legTex('back'),left:legTex('left'),right:legTex('right'),
+    top:solid(C.short),bottom:solid(C.sole)});
+  const LG = new THREE.Group(); LG.position.set(s*2,12,0); root.add(LG); (s<0?legs.L=LG:legs.R=LG);
+  L.position.set(0,-6,0); LG.add(L);
+  // toe cap
+  const toe = box(3.8,1.6,1.2,{all:solid(C.shoe,C.shoeL),top:solid(C.shoeL),front:(x,w,h)=>{px(x,0,0,C.shoe,w,h);px(x,0,h-1,C.sole,w,1);} });
+  toe.position.set(0,-11.2,2.5); LG.add(toe);
+}
+
+// torso
+const torsoFront=(x,w,h)=>{ // 16x24
+  px(x,0,0,C.shirt,w,h);
+  for(let i=0;i<w;i++)for(let j=0;j<h;j++){const r=rnd(); if(r<.08)px(x,i,j,C.shirtL); else if(r<.14)px(x,i,j,C.shirtD);}
+  // collar
+  px(x,5,0,C.fur,6,1); px(x,6,1,C.fur,4,1); px(x,4,0,C.shirtD,1,1);px(x,11,0,C.shirtD,1,1);px(x,5,1,C.shirtD,1,1);px(x,10,1,C.shirtD,1,1);px(x,6,2,C.shirtD,4,1);
+  // GAS (antes TEC)
+  const F={G:['111','100','101','101','111'],A:['111','101','111','101','101'],S:['111','100','111','001','111']};
+  [...'GAS'].forEach((ch,k)=>F[ch].forEach((row,r)=>[...row].forEach((v,c)=>{ if(v==='1')px(x,2+k*4+c,8+r,C.white);})));
+  px(x,0,15,C.refl,w,2); px(x,0,17,C.reflD,w,1);  // franja reflejante
+  px(x,0,22,C.shirtD,w,2);
+};
+const torsoSide=(x,w,h)=>{px(x,0,0,C.shirt,w,h);for(let i=0;i<w;i++)for(let j=0;j<h;j++){if(rnd()<.12)px(x,i,j,C.shirtD);} px(x,0,15,C.refl,w,2); px(x,0,h-2,C.shirtD,w,2);} ;
+const torso = box(8,12,4.2,{front:torsoFront,back:torsoSide,left:torsoSide,right:torsoSide,top:(x,w,h)=>{px(x,0,0,C.shirt,w,h);px(x,5,2,C.fur,6,4);},bottom:solid(C.short)});
+torso.position.set(0,6,0); upper.add(torso);
+
+// arms
+function armTex(face){
+  return (x,w,h)=>{ // 8x24
+    fur(x,w,h);
+    px(x,0,0,C.shirt,w,7); for(let i=0;i<w;i++) if(rnd()<.3)px(x,i,Math.floor(rnd()*6),C.shirtD); px(x,0,6,C.shirtD,w,1); px(x,0,4,C.refl,w,1);
+    // hand
+    px(x,0,19,C.furL,w,5); for(let i=0;i<w;i++) if(rnd()<.3)px(x,i,19+Math.floor(rnd()*5),C.fur);
+    if(face==='front'||face==='back'){ px(x,2,21,C.furDD,1,3); px(x,5,21,C.furDD,1,3);}
+  };
+}
+function makeArm(side){
+  const g = new THREE.Group();
+  const m = box(3.8,12,3.8,{front:armTex('front'),back:armTex('back'),left:armTex('l'),right:armTex('r'),
+    top:solid(C.shirt,C.shirtL,C.shirtD),bottom:solid(C.furL,C.fur,C.fur)});
+  m.position.y = -5; g.add(m);
+  g.position.set(side*5.95,11,0);
+  const hand = new THREE.Group(); hand.position.y=-11.2; g.add(hand);
+  g.userData.hand=hand; upper.add(g); return g;
+}
+const armR = makeArm(1), armL = makeArm(-1);
+
+// head
+const expr = FR.expr;
+const headG = new THREE.Group(); headG.position.set(0,16.9,0); headG.scale.setScalar(1.22); upper.add(headG);
+const hd = box(8,8,8,{front:face(expr),back:(x,w,h)=>fur(x,w,h),left:(x,w,h)=>fur(x,w,h),right:(x,w,h)=>fur(x,w,h),
+  top:(x,w,h)=>{fur(x,w,h);}, bottom:(x,w,h)=>fur(x,w,h,C.furD,C.fur,C.furDD)});
+headG.add(hd);
+const sn = box(6,3.2,1.6,{front:snoutFront(expr),top:(x,w,h)=>{px(x,0,0,C.muz,w,h);px(x,3,h-2,C.nose,6,2);},left:solid(C.muz,C.muz,C.muzD),right:solid(C.muz,C.muz,C.muzD),bottom:solid(C.muzD)});
+sn.position.set(0,-2.4,4.75); headG.add(sn);
+
+// mohawk tuft
+[[2.2,3.1,2.6],[3.2,1.2,2.4],[2.8,-0.8,2.3],[2,-2.6,2]].forEach(([hgt,z,dz],i)=>{
+  const t = box(1.8,hgt,dz,{all:solid(i%2?C.mane:C.maneL,C.maneL,'#341E10')});
+  t.position.set(0,4+hgt/2-0.2,z); t.rotation.x = -0.15*i+0.2; headG.add(t);
+});
+const t2 = box(1.4,1.6,1.6,{all:solid(C.mane,C.maneL,'#341E10')}); t2.position.set(-1.2,4.6,1.8); headG.add(t2);
+const t3 = box(1.4,1.4,1.6,{all:solid(C.maneL,C.mane,'#341E10')}); t3.position.set(1.2,4.5,0.6); headG.add(t3);
+
+// gorra de gasolinero: corona roja + visera
+const gorra = box(8.5,1.7,8.5,{all:solid(C.shirt,C.shirtL,C.shirtD), front:(x,w,h)=>{px(x,0,0,C.shirt,w,h);px(x,0,h-1,C.refl,w,1);}});
+gorra.position.set(0,4.75,0); headG.add(gorra);
+const visera = box(8.5,0.45,3.2,{all:solid(C.shirtD,C.shirtD,C.shirtD)});
+visera.position.set(0,4.05,5.6); headG.add(visera);
+
+// ears
+for(const s of [-1,1]){
+  const e = box(2.6,1.2,1.6,{all:solid(C.fur,C.furL,C.furD), front:(x,w,h)=>{px(x,0,0,C.furL,w,h);px(x,1,1,'#E7B9A0',w-2,1);} });
+  e.position.set(s*5,-0.4,1.2); e.rotation.z = s*-0.35; headG.add(e);
+}
+
+// horns: chain of cubes spiralling back, down and forward around the ear
+for(const s of [-1,1]){
+  const N=26;
+  for(let i=0;i<N;i++){
+    const t=i/(N-1);
+    const th = THREE.MathUtils.degToRad(80 + t*390);
+    const r = 4.2*(1-0.62*t);
+    const cy = 0.2, cz = -1.2;
+    const y = cy + r*Math.sin(th), z = cz + r*Math.cos(th);
+    const xx = s*(3.6 + 2.6*Math.min(1,t*2.2) - 0.3*t);
+    const sz = 2.7 - 1.5*t;
+    const ridge = i%2===0;
+    const cube = box(sz*0.95,sz,sz*0.62,{all:(x,w,h)=>{px(x,0,0,ridge?C.horn:C.hornL,w,h);for(let a=0;a<w;a++)for(let b=0;b<h;b++)if(rnd()<.18)px(x,a,b,C.hornD); px(x,0,h-1,C.hornD,w,1);}},4);
+    cube.position.set(xx,y+0.3,z);
+    cube.rotation.x = -th + Math.PI/2;
+    headG.add(cube);
+    // ridge groove
+    if(i%3===0 && i<N-3){
+      const gr = box(sz*0.97,sz*1.02,0.18,{all:solid(C.hornDD)}); gr.position.copy(cube.position); gr.rotation.copy(cube.rotation); headG.add(gr);
+    }
+  }
+}
+
+// ---------- props ----------
+function pixelSprite(rows, cmap, unit=0.55, depth=0.9){
+  const g=new THREE.Group();
+  rows.forEach((row,r)=>[...row].forEach((ch,c)=>{
+    if(ch==='.')return; const col=cmap[ch];
+    const b=box(unit,unit,depth,{all:solid(col)},1); b.position.set((c-(row.length-1)/2)*unit,-(r-(rows.length-1)/2)*unit,0); g.add(b);
+  })); return g;
+}
+const PIN = ['..BBBB..','.BBBBBB.','BBBWWBBB','BBWWWWBB','BBWWWWBB','BBBWWBBB','.BBBBBB.','..BBBB..','...BB...','...BB...'];
+function makeCard(){
+  const c = box(7,4.4,0.4,{front:(x,w,h)=>{ // 28x18 @4
+    px(x,0,0,C.yel,w,h); px(x,0,h-2,C.yelD,w,2);
+    px(x,3,3,C.white,6,5); px(x,4,4,'#C9CCD6',4,3);
+    px(x,3,12,C.ink,18,2);
+    const arrow=(ax)=>{px(x,ax,3,C.blueD,2,2);px(x,ax+2,5,C.blueD,2,2);px(x,ax,7,C.blueD,2,2);};
+    arrow(14); arrow(19);
+  },all:solid(C.yelD)},4);
+  return c;
+}
+
+// ---------- poses ----------
+const D = THREE.MathUtils.degToRad;
+const set=(o,v)=>{ if(!v)return; if(v.x!=null)o.rotation.x=D(v.x); if(v.y!=null)o.rotation.y=D(v.y); if(v.z!=null)o.rotation.z=D(v.z); };
+armL.rotation.z = D(-8); armR.rotation.z = D(8);
+set(armL,FR.armL); set(armR,FR.armR); set(legs.L,FR.legL); set(legs.R,FR.legR);
+set(upper,FR.upper); set(headG,FR.head);
+// keep feet on the ground (rigid legs) unless airborne
+const la = Math.max(Math.abs(FR.legL?.x||0),Math.abs(FR.legR?.x||0));
+let lift = FR.air ? 0 : -12*(1-Math.cos(D(la)));
+root.position.y = (FR.y||0) + lift;
+// ---------- scene ----------
+const scene = new THREE.Scene();
+root.rotation.y = D(FR.ry ?? -28);
+scene.add(root);
+scene.add(new THREE.AmbientLight(0xffffff, 1.55));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(14,30,22); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xbfd2ff, .45); fill.position.set(-20,8,10); scene.add(fill);
+
+// soft ground shadow
+const sh = new THREE.Mesh(new THREE.CircleGeometry(9,48), new THREE.MeshBasicMaterial({color:0x16234A, transparent:true, opacity:.14}));
+sh.rotation.x=-Math.PI/2; sh.position.y=0.02; const ss=Math.max(.45,1-(FR.y||0)/14); sh.scale.set(1.25*ss,0.8*ss,1); sh.material.opacity=.14*ss; scene.add(sh);
+
+const aspect=W/H, viewH=52;
+const cam = new THREE.OrthographicCamera(-viewH*aspect/2, viewH*aspect/2, viewH/2, -viewH/2, 0.1, 500);
+cam.position.set(0, 37.5, 90); cam.lookAt(0, 22, 0);
+
+const rnd2 = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true});
+rnd2.setPixelRatio(1); rnd2.setSize(W,H); rnd2.setClearColor(0x000000,0);
+rnd2.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(rnd2.domElement);
+rnd2.render(scene,cam);
+document.title='ok';
+</script>
+</body></html>

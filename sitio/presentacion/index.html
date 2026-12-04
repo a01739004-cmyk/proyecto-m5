@@ -65,6 +65,16 @@
   .grande > li { margin-bottom:2vh; }
   .teus.chico .teus-anim { height:20vh; }
   .teus.chico .globo { margin-bottom:6vh; font-size:1.95vh; }
+  /* Pares Teus + globo con frases "para niños" */
+  .par { display:flex; align-items:flex-end; gap:.7vw; }
+  .par .teus-anim { height:var(--h,17vh); }
+  .par .globo { margin:0 0 var(--mb,5vh); font-size:1.95vh; }
+  .par.vert { flex-direction:column; align-items:center; gap:1.4vh; }
+  .par.vert .globo { margin:0; }
+  .globo.abajo::after { left:50%; bottom:-12px; margin-left:-10px; border:10px solid transparent;
+                        border-top-color:var(--marino); border-bottom:0; }
+  .flota { position:absolute; left:1.6vw; bottom:2.5vh; z-index:500; max-width:52%; pointer-events:none; }
+  .flota .globo { background:rgba(255,255,255,.96); }
 </style>
 </head>
 <body>
@@ -88,12 +98,16 @@
           </ul>
         </li>
       </ul>
-      <div class="teus chico">
-        <div class="globo" style="order:2">Las <b>rojas</b> son Puebla capital; cada línea une dos vecinas.</div>
-        <div class="teus-anim" role="img" aria-label="Teus explicando" style="--sprite:url(teus/Teus_sprite_06_explica.png);--dur:1.6s"></div>
+      <div class="par" style="margin-top:auto">
+        <div class="teus-anim" role="img" aria-label="Teus gasolinero explicando" style="--sprite:url(teus/Teus_gas_sprite_06_explica.png);--dur:1.6s;--h:19vh"></div>
+        <div class="globo" style="--mb:6vh">Imagina <b>dos tienditas de paletas</b> frente a frente. Si ninguna baja el precio, las dos ganan más… ¡<b>sin hablarse</b>!</div>
       </div>
     </div>
-    <div class="panel">
+    <div class="panel" style="position:relative">
+      <div class="flota par">
+        <div class="teus-anim" role="img" aria-label="Teus gasolinero tranquilo" style="--sprite:url(teus/Teus_gas_sprite_01_respira.png);--dur:1.5s;--h:16vh"></div>
+        <div class="globo" style="--mb:4vh">Cada puntito es una gasolinera. Las <b>rojas</b> unidas por una línea son <b>vecinas</b>, como las dos tienditas.</div>
+      </div>
       <div class="ley">
         <span><span class="pto" style="background:var(--rojo)"></span>Capital (185)</span>
         <span><span class="pto" style="background:#8a96a3"></span>Resto</span>
@@ -111,15 +125,19 @@
 <section class="slide">
   <div class="num">2 · La gráfica</div>
   <h1>Las subidas de la terminal llegan al público; <em>las bajadas no</em></h1>
-  <div class="cuerpo" style="grid-template-columns: 22% 1fr">
-    <div class="lado">
-      <div class="teus">
-        <div class="teus-anim" role="img" aria-label="Teus saltando sorprendido" style="--sprite:url(teus/Teus_sprite_05_salta.png);--dur:1s"></div>
+  <div class="cuerpo" style="grid-template-columns: 30% 1fr">
+    <div class="lado" style="justify-content:space-around">
+      <div class="par">
+        <div class="teus-anim" role="img" aria-label="Teus gasolinero saltando sorprendido" style="--sprite:url(teus/Teus_gas_sprite_05_salta.png);--dur:1s;--h:21vh"></div>
+        <div class="globo">Si a la gasolinera le <b>sube $1</b>, a ti te sube <b>54 centavos</b>. ¡Si le <b style="color:var(--azul)">baja $1</b>, a ti solo te baja <b style="color:var(--azul)">12</b>!</div>
       </div>
-      <div class="globo" style="margin:0">Línea <b>roja</b>: después de una subida. Línea <b style="color:var(--azul)">azul</b>: después de una bajada. Si el mercado fuera parejo, serían iguales.</div>
+      <div class="par">
+        <div class="teus-anim" role="img" aria-label="Teus gasolinero explicando" style="--sprite:url(teus/Teus_gas_sprite_06_explica.png);--dur:1.8s;--h:21vh"></div>
+        <div class="globo">Suben como <b>cohete</b> 🚀 (línea roja) y bajan como <b style="color:var(--azul)">pluma</b> 🪶 (línea azul).</div>
+      </div>
     </div>
     <div class="panel">
-      <img src="../sitio/figuras/asimetria_subidas_bajadas.png" alt="Traslado acumulado al público después de subidas y bajadas de la terminal, diésel y premium">
+      <img src="../figuras/asimetria_subidas_bajadas.png" alt="Traslado acumulado al público después de subidas y bajadas de la terminal, diésel y premium">
       <div class="cap">Fracción del choque semanal de la TAR (≥ $0.20) que ya pasó al precio promedio al público, semanas 0 a 4. 1 = traslado completo. Diésel: 38 subidas y 32 bajadas; premium: 34 y 31.</div>
     </div>
   </div>
@@ -129,21 +147,25 @@
 <section class="slide">
   <div class="num">3 · Historia de resultados</div>
   <h1>Suben como cohete, bajan como pluma, <em>pero no prueba un acuerdo</em></h1>
-  <div class="cuerpo" style="grid-template-columns: 1fr 26%">
+  <div class="cuerpo" style="grid-template-columns: 1fr 30%">
     <ul class="lista grande">
       <li><b>Diésel:</b> a 2 semanas de un choque en la terminal, el precio al público trasladó el <b>54.4 %</b> de las 38 subidas y solo el <b style="color:var(--azul)">12.4 %</b> de las 32 bajadas. A 4 semanas: 69.1&nbsp;% contra −0.3&nbsp;%.</li>
       <li><b>Premium:</b> trasladó el <b>58.1 %</b> de las 34 subidas a 2 semanas (99.0&nbsp;% a 4). Tras las 31 bajadas, el precio <b style="color:var(--azul)">siguió subiendo</b> (−20.6&nbsp;%).</li>
       <li><b>Sincronía:</b> en premium, las vecinas acompañan el <b>18.5 %</b> de los cambios (1,186 pares) contra 16.7&nbsp;% de las lejanas (10,853 pares). En diésel, 13.3&nbsp;% (341) contra 12.6&nbsp;% (3,675). Sin pares del mismo dueño casi no cambia: 17.6&nbsp;% contra 16.0&nbsp;% en premium.</li>
       <li><b>Lectura:</b> asimetría fuerte y sincronía extra pequeña. Es compatible con colusión tácita, pero inventarios caros o una tendencia al alza también lo explican.</li>
     </ul>
-    <div class="lado" style="justify-content:center">
-      <div class="globo" style="margin:0 0 1vh">La diferencia entre precio y costo <b>la pagamos quienes cargamos</b>.</div>
-      <div class="teus" style="margin-top:0;justify-content:center">
-        <div class="teus-anim" role="img" aria-label="Teus respirando tranquilo" style="--sprite:url(teus/Teus_sprite_01_respira.png);--dur:1.4s;height:36vh"></div>
+    <div class="lado" style="justify-content:space-around">
+      <div class="par">
+        <div class="teus-anim" role="img" aria-label="Teus gasolinero tranquilo" style="--sprite:url(teus/Teus_gas_sprite_01_respira.png);--dur:1.4s;--h:21vh"></div>
+        <div class="globo">La diferencia la pagamos <b>los que cargamos gasolina</b>… y el diésel hace más caro todo lo que viaja en camión.</div>
+      </div>
+      <div class="par">
+        <div class="teus-anim" role="img" aria-label="Teus gasolinero pensando" style="--sprite:url(teus/Teus_gas_sprite_06_explica.png);--dur:2s;--h:21vh"></div>
+        <div class="globo">Es como ver a dos niños con la boca llena de <b>chocolate</b>: parece que se comieron el pastel, ¡pero <b>no lo podemos asegurar</b>!</div>
       </div>
     </div>
   </div>
-  <div class="pie">Código y cifras: analisis/01_analisis.py · analisis/resultados/ · Teus, mascota del Tec de Monterrey.</div>
+  <div class="pie">Código y cifras: analisis/01_analisis.py · analisis/resultados/ · Teus (mascota del Tec de Monterrey) con uniforme de gasolinero.</div>
 </section>
 
 <script>

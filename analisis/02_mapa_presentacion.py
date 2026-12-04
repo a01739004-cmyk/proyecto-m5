@@ -2,7 +2,7 @@
 interactivo de la presentación.
 
 Uso: python analisis/02_mapa_presentacion.py
-Salida: presentacion/estaciones.js
+Salida: sitio/presentacion/estaciones.js
 """
 
 import json
@@ -40,7 +40,7 @@ for i in range(len(cap)):
     for j in np.where((d <= VECINAS_KM) & (np.arange(len(cap)) > i))[0]:
         lineas.append([[round(lat[i], 5), round(lon[i], 5)], [round(lat[j], 5), round(lon[j], 5)]])
 
-salida = RAIZ / "presentacion/estaciones.js"
+salida = RAIZ / "sitio/presentacion/estaciones.js"
 salida.write_text("const ESTACIONES = " + json.dumps(puntos, ensure_ascii=False) + ";\n"
                   "const PARES_VECINAS = " + json.dumps(lineas) + ";\n", encoding="utf-8")
 print(f"{len(puntos)} estaciones con coordenadas, {int(cap.shape[0])} en la capital, {len(lineas)} pares de vecinas")
