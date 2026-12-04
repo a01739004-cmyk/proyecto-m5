@@ -131,7 +131,7 @@ fig.savefig(FIG / "contexto_precio_vs_tar.png", dpi=150)
 # --- Figura 2: sincronía ---
 fig, ax = plt.subplots(figsize=(7, 4.5))
 tabla = resumen_sinc[resumen_sinc.muestra == "todos"].pivot(index="producto", columns="tipo", values="mean")
-tabla[["Vecinas", "Lejanas"]].plot.bar(ax=ax, rot=0, color=["#7B2CBF", "#B8C4CE"])
+tabla[["Vecinas", "Lejanas"]].plot.bar(ax=ax, rot=0, color=["#c0392b", "#95a5a6"])
 ax.set_ylabel("Fracción de cambios acompañados (0 a 1)")
 ax.set_xlabel("")
 ax.set_title("Vecinas (≤ 2 km) contra lejanas (> 5 km), Puebla capital")
@@ -142,7 +142,7 @@ fig.savefig(FIG / "sincronia_vecinas_vs_lejanas.png", dpi=150)
 # --- Figura 3: asimetría ---
 fig, ejes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
 for ax, producto in zip(ejes, PRODUCTOS):
-    for tipo, color in (("Subida", "#E07A5F"), ("Bajada", "#00A6A6")):
+    for tipo, color in (("Subida", "#c0392b"), ("Bajada", "#2980b9")):
         r = resumen_asim[(resumen_asim.producto == producto) & (resumen_asim.tipo == tipo)]
         ax.plot(r.semana, r["mean"], marker="o", color=color, label=f"{tipo}s de la terminal")
     ax.axhline(1, color="gray", lw=0.8, ls="--")

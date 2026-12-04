@@ -5,11 +5,10 @@
 **Di:**
 "Mi pregunta es si las gasolineras de Puebla se ponen de acuerdo en precios sin hablarse. A eso se le llama colusión tácita. Usé el precio de cada día de cada gasolinera, de 2024 a 2026, que publica la Comisión Nacional de Energía, para diésel y premium. También tengo lo que a ellas les cuesta la gasolina en la terminal de Puebla."
 
-**Señala el mapa:**
-"Cada punto es una gasolinera. Las rojas están en Puebla capital, que es donde comparo a las vecinas."
+**El mapa vuela solo** de México a Puebla y luego a la capital. Para repetirlo, da clic en **▶ Volar** mientras dices:
+"Estas son las 600 gasolineras de Puebla… y aquí, en la capital, cada línea roja une a dos que compiten de cerca."
 
-Si quieres, da clic en **"Acercar a Puebla capital"** y di:
-"Cada línea roja une dos gasolineras a menos de 2 kilómetros. Esas compiten directamente."
+Las rojas son las de Puebla capital, donde comparo a las vecinas (2 km o menos) contra las lejanas.
 
 ## Diapositiva 2: El resultado (60 segundos)
 
