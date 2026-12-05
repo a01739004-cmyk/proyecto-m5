@@ -109,6 +109,19 @@
     </table>
     </div>
 
+    <p><strong>Prueba de robustez.</strong> Esta prueba no estaba en la spec: cambié la distancia que define a las vecinas para ver si la sincronía crece cuando las estaciones están más cerca. Las lejanas siguen siendo los pares a más de 5 km.</p>
+    <div class="tabla">
+    <table>
+      <thead><tr><th>Vecinas a…</th><th>Diésel: vecinas contra lejanas</th><th>Premium: vecinas contra lejanas</th></tr></thead>
+      <tbody>
+        <tr><td>500 m</td><td>15.3 % contra 12.6 % (+2.7 puntos; 30 pares)</td><td>17.5 % contra 16.7 % (+0.8 puntos; 75 pares)</td></tr>
+        <tr><td>1 km</td><td>13.8 % contra 12.6 % (+1.1 puntos; 101 pares)</td><td>19.2 % contra 16.7 % (+2.5 puntos; 307 pares)</td></tr>
+        <tr><td>2 km (original)</td><td>13.3 % contra 12.6 % (+0.7 puntos; 341 pares)</td><td>18.5 % contra 16.7 % (+1.7 puntos; 1,186 pares)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>En diésel la diferencia crece mientras más cerca están las estaciones, pero a 500 m solo hay 30 pares. En premium no hay un patrón claro. Con cualquier distancia, la diferencia es de menos de 3 puntos.</p>
+
     <h3>3. Asimetría: subidas contra bajadas</h3>
     <figure>
       <img src="figuras/asimetria_subidas_bajadas.png" alt="Traslado acumulado al público de 0 a 4 semanas después de subidas y bajadas de la terminal, diésel y premium.">
@@ -146,7 +159,7 @@
 </main>
 <footer>
   <p><strong>Fuentes.</strong> Comisión Nacional de Energía (CNE), datos abiertos de precios de gasolinas y diésel: premium, edición de septiembre de 2026; diésel, edición de octubre de 2026 (<code>H_pl_exp_pre_dia.xlsx</code> y <code>PrecioDeVentaEnTAR.csv</code>), con autorización del profesor. Coordenadas: servicio de precios vigentes de la CNE.</p>
-  <p><strong>Código.</strong> <a href="https://github.com/a01739004-cmyk/proyecto-m5">github.com/a01739004-cmyk/proyecto-m5</a>. Todas las cifras y figuras salen de <code>analisis/01_analisis.py</code>; la descarga de diésel, de <code>analisis/00_descargar_diesel.py</code>.</p>
+  <p><strong>Código.</strong> <a href="https://github.com/a01739004-cmyk/proyecto-m5">github.com/a01739004-cmyk/proyecto-m5</a>. Todas las cifras y figuras salen de <code>analisis/01_analisis.py</code> y la prueba de robustez de <code>analisis/03_robustez_distancia.py</code>; la descarga de diésel, de <code>analisis/00_descargar_diesel.py</code>.</p>
 </footer>
 </body>
 </html>
