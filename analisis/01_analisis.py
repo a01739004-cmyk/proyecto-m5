@@ -57,10 +57,19 @@ def fraccion_acompanada(cambios_a, cambios_b):
     return hits / len(cambios_a)
 
 
-filas_sinc, filas_asim, series_ctx = [], [], {}
+filas_sinc, filas_asim, series_ctx, filas_datos = [], [], {}, []
 
 for producto, (ruta_precios, ruta_tar, nombre_tar) in PRODUCTOS.items():
     precios = cargar_precios(ruta_precios)
+
+    # --- Resumen de los datos (cifras de la página) ---
+    n_crudo = len(pd.read_csv(ruta_precios, usecols=["permiso"]))
+    dif_estado = precios.groupby("permiso").precio.diff().abs()
+    filas_datos.append({"producto": producto, "estaciones": precios.permiso.nunique(),
+                        "municipios": estaciones[estaciones.permiso.isin(precios.permiso)].municipio.nunique(),
+                        "observaciones": len(precios), "atipicos_quitados": n_crudo - len(precios),
+                        "cambios_10c": int((dif_estado >= UMBRAL_CAMBIO).sum()),
+                        "fecha_min": precios.fecha.min().date(), "fecha_max": precios.fecha.max().date()})
 
     # --- Sincronía (municipio de Puebla, estaciones con coordenadas) ---
     est = estaciones[(estaciones.municipio == MUNICIPIO) & estaciones.latitud.notna()]
@@ -112,6 +121,7 @@ resumen_sinc = pd.concat([
 ]).reset_index()
 resumen_asim = asim.groupby(["producto", "tipo", "semana"]).traslado.agg(["mean", "count"]).reset_index()
 resumen_sinc.to_csv(RES / "resumen_sincronia.csv", index=False)
+pd.DataFrame(filas_datos).to_csv(RES / "resumen_datos.csv", index=False)
 resumen_asim.to_csv(RES / "resumen_asimetria.csv", index=False)
 print(resumen_sinc.round(3).to_string(index=False))
 print(resumen_asim.round(3).to_string(index=False))
@@ -119,12 +129,12 @@ print(resumen_asim.round(3).to_string(index=False))
 # --- Figura 1: contexto ---
 fig, ejes = plt.subplots(2, 1, figsize=(9, 6), sharex=True)
 for ax, (producto, (publico, tar)) in zip(ejes, series_ctx.items()):
-    ax.plot(publico.index, publico, label="Precio promedio al público")
-    ax.plot(tar.index, tar, label="Precio en terminal (TAR Puebla)")
+    ax.plot(publico.index, publico, color="#1f2d3d", label="Precio promedio al público")
+    ax.plot(tar.index, tar, color="#95a5a6", label="Precio en terminal (TAR Puebla)")
     ax.set_title(producto)
     ax.set_ylabel("Pesos por litro")
 ejes[0].legend(frameon=False)
-fig.suptitle("El precio al público sigue al de la terminal con un margen estable")
+fig.suptitle("Cuando la terminal baja, el precio al público casi no la sigue")
 fig.tight_layout()
 fig.savefig(FIG / "contexto_precio_vs_tar.png", dpi=150)
 
@@ -134,7 +144,10 @@ tabla = resumen_sinc[resumen_sinc.muestra == "todos"].pivot(index="producto", co
 tabla[["Vecinas", "Lejanas"]].plot.bar(ax=ax, rot=0, color=["#c0392b", "#95a5a6"])
 ax.set_ylabel("Fracción de cambios acompañados (0 a 1)")
 ax.set_xlabel("")
-ax.set_title("Vecinas (≤ 2 km) contra lejanas (> 5 km), Puebla capital")
+for barras in ax.containers:  # cifra encima de cada barra, en porcentaje
+    ax.bar_label(barras, labels=[f"{v:.1%}" for v in barras.datavalues], padding=2)
+ax.set_title("Las vecinas cambian juntas apenas un poco más que las lejanas\n"
+             "Puebla capital: vecinas ≤ 2 km, lejanas > 5 km", fontsize=11)
 ax.legend(frameon=False)
 fig.tight_layout()
 fig.savefig(FIG / "sincronia_vecinas_vs_lejanas.png", dpi=150)
@@ -151,7 +164,7 @@ for ax, producto in zip(ejes, PRODUCTOS):
     ax.set_xticks(range(5))
 ejes[0].set_ylabel("Fracción del choque trasladada al público")
 ejes[0].legend(frameon=False)
-fig.suptitle("Traslado del precio en terminal al público: subidas contra bajadas")
+fig.suptitle("Las subidas de la terminal llegan al público; las bajadas casi no")
 fig.tight_layout()
 fig.savefig(FIG / "asimetria_subidas_bajadas.png", dpi=150)
 
