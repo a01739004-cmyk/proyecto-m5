@@ -40,3 +40,10 @@ Una entrada por sesión de trabajo. Escríbela tú; el agente no la redacta.
 - Qué salió mal o me sorprendió: la liga de Vercel mostraba otro proyecto ("Crimen y vigilancia"), y otra liga pedía iniciar sesión.
 - Cómo lo detecté: abrí la liga y no era mi presentación.
 - Cómo lo corregí: encontré la liga correcta en mi panel de Vercel (proyecto-m5-sitio-one.vercel.app) y se la pasé al agente.
+
+## 4 de diciembre de 2026 (noche)
+
+- Qué le pedí al agente: armar la página del curso y una prueba extra con vecinas a 500 m y 1 km, para la defensa.
+- Qué salió mal o me sorprendió: la prueba no estaba en mi spec. En diésel la sincronía crece mientras más cerca están, pero a 500 m solo hay 30 pares; en premium no hay patrón claro.
+- Cómo lo detecté: con la tabla que sale de analisis/03_robustez_distancia.py.
+- Cómo lo corregí: la agregué a la página como prueba de robustez, avisando que no estaba en la spec. Mi conclusión no cambia: la sincronía es débil con cualquier distancia.
