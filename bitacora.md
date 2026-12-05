@@ -12,3 +12,10 @@ Una entrada por sesión de trabajo. Escríbela tú; el agente no la redacta.
 - Qué salió mal o me sorprendió: nada.
 - Cómo lo detecté: no aplica.
 - Cómo lo corregí: no aplica.
+
+## 1 de diciembre de 2026 (mañana)
+
+- Qué le pedí al agente: descargar los datos de diésel, con autorización del profesor.
+- Qué salió mal o me sorprendió: salió con 0 estaciones.
+- Cómo lo detecté: vi que no tenía sentido; Puebla tiene cientos de gasolineras.
+- Cómo lo corregí: el código borraba cada fila antes de leer su número; se cambió para leer el número primero. Lo comprobé comparando con premium: coincidían al 100 % las estaciones y las fechas.
