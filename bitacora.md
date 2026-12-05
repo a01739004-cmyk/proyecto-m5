@@ -4,9 +4,11 @@
 
 Una entrada por sesión de trabajo. Escríbela tú; el agente no la redacta.
 
-## Fecha
+**Agente usado:** Claude Code
 
-- Qué le pedí al agente:
-- Qué salió mal o me sorprendió:
-- Cómo lo detecté:
-- Cómo lo corregí:
+## 30 de noviembre de 2026
+
+- Qué le pedí al agente: que me explicara el proyecto, que pusiera mi nombre en la bitácora y en la spec, y que hiciera un commit.
+- Qué salió mal o me sorprendió: nada.
+- Cómo lo detecté: no aplica.
+- Cómo lo corregí: no aplica.
