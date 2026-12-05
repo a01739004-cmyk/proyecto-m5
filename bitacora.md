@@ -26,3 +26,10 @@ Una entrada por sesión de trabajo. Escríbela tú; el agente no la redacta.
 - Qué salió mal o me sorprendió: mi primera idea era comparar a las vecinas contra fechas al azar.
 - Cómo lo detecté: las fechas al azar no toman en cuenta que todas compran a la misma terminal.
 - Cómo lo corregí: cambié a pares lejanos, porque las lejanas tienen el mismo costo pero no compiten.
+
+## 4 de diciembre de 2026 (tarde)
+
+- Qué le pedí al agente: correr el análisis y hacer 3 diapositivas con un mapa de las gasolineras de Puebla.
+- Qué salió mal o me sorprendió: el mapa salía con el aviso "API KEY REQUIRED" en vez del mapa de Puebla.
+- Cómo lo detecté: lo vi al abrir las diapositivas.
+- Cómo lo corregí: se cambió el proveedor del mapa por uno que no pide clave.
