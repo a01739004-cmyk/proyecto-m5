@@ -33,3 +33,10 @@ Una entrada por sesión de trabajo. Escríbela tú; el agente no la redacta.
 - Qué salió mal o me sorprendió: el mapa salía con el aviso "API KEY REQUIRED" en vez del mapa de Puebla.
 - Cómo lo detecté: lo vi al abrir las diapositivas.
 - Cómo lo corregí: se cambió el proveedor del mapa por uno que no pide clave.
+
+## 4 de diciembre de 2026 (tarde, Vercel)
+
+- Qué le pedí al agente: publicar la presentación en Vercel para mandarle la liga al profesor.
+- Qué salió mal o me sorprendió: la liga de Vercel mostraba otro proyecto ("Crimen y vigilancia"), y otra liga pedía iniciar sesión.
+- Cómo lo detecté: abrí la liga y no era mi presentación.
+- Cómo lo corregí: encontré la liga correcta en mi panel de Vercel (proyecto-m5-sitio-one.vercel.app) y se la pasé al agente.
