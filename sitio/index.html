@@ -20,6 +20,26 @@
   thead th { border-bottom: 2px solid #1c1c1c; }
   .tabla { overflow-x: auto; }
   a { color: #2980b9; }
+
+  /* Teus que responde dudas: tira de 8 cuadros, steps(8) recorre los cuadros */
+  #teus { position: fixed; right: 1rem; bottom: 1rem; z-index: 10; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; font-family: Helvetica, Arial, sans-serif; }
+  #teus-cuerpo { width: 92px; aspect-ratio: 792/1145; border: 0; padding: 0; cursor: pointer; background: var(--sprite) 0 0 / 800% 100% no-repeat; animation: teus-cuadros var(--dur, 1.4s) steps(8) infinite; }
+  @keyframes teus-cuadros { to { background-position-x: 114.2857%; } }
+  @media (prefers-reduced-motion: reduce) { #teus-cuerpo { animation: none; } }
+  #teus-panel { width: min(22rem, calc(100vw - 2rem)); background: #fff; border: 2px solid #c0392b; border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.15); padding: 0.8rem; font-size: 0.92rem; line-height: 1.45; }
+  #teus-panel[hidden] { display: none; }
+  #teus-chat { max-height: 16rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 0.6rem; }
+  .msg { padding: 0.45rem 0.7rem; border-radius: 12px; max-width: 90%; }
+  .msg.teus { background: #fdecea; align-self: flex-start; }
+  .msg.yo { background: #eaf2fb; align-self: flex-end; }
+  #teus-chips { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.6rem; }
+  #teus-chips button { font: inherit; font-size: 0.8rem; border: 1px solid #c0392b; color: #c0392b; background: #fff; border-radius: 999px; padding: 0.2rem 0.6rem; cursor: pointer; }
+  #teus-chips button:hover { background: #fdecea; }
+  #teus-form { display: flex; gap: 0.4rem; }
+  #teus-form input { flex: 1; min-width: 0; font: inherit; padding: 0.4rem 0.6rem; border: 1px solid #ccc; border-radius: 8px; }
+  #teus-form button, #teus-cerrar { font: inherit; border: 0; background: #c0392b; color: #fff; border-radius: 8px; padding: 0.4rem 0.8rem; cursor: pointer; }
+  #teus-cerrar { float: right; background: none; color: #555; padding: 0 0.2rem; font-size: 1.1rem; }
+  @media (max-width: 500px) { #teus-cuerpo { width: 70px; } }
 </style>
 </head>
 <body>
@@ -161,5 +181,115 @@
   <p><strong>Fuentes.</strong> Comisión Nacional de Energía (CNE), datos abiertos de precios de gasolinas y diésel: premium, edición de septiembre de 2026; diésel, edición de octubre de 2026 (<code>H_pl_exp_pre_dia.xlsx</code> y <code>PrecioDeVentaEnTAR.csv</code>), con autorización del profesor. Coordenadas: servicio de precios vigentes de la CNE.</p>
   <p><strong>Código.</strong> <a href="https://github.com/a01739004-cmyk/proyecto-m5">github.com/a01739004-cmyk/proyecto-m5</a>. Todas las cifras y figuras salen de <code>analisis/01_analisis.py</code> y la prueba de robustez de <code>analisis/03_robustez_distancia.py</code>; la descarga de diésel, de <code>analisis/00_descargar_diesel.py</code>.</p>
 </footer>
+
+<!-- Teus: responde dudas del trabajo con respuestas escritas aquí (sin internet ni inteligencia artificial) -->
+<aside id="teus" aria-label="Teus responde dudas del trabajo">
+  <div id="teus-panel">
+    <button id="teus-cerrar" type="button" aria-label="Cerrar">×</button>
+    <div id="teus-chat" aria-live="polite"></div>
+    <div id="teus-chips"></div>
+    <form id="teus-form">
+      <input id="teus-entrada" type="text" placeholder="Escribe tu duda…" autocomplete="off" aria-label="Escribe tu duda">
+      <button type="submit">Preguntar</button>
+    </form>
+  </div>
+  <button id="teus-cuerpo" type="button" aria-label="Abrir o cerrar a Teus" style="--sprite:url(presentacion/teus/Teus_gas_sprite_06_explica.png)"></button>
+</aside>
+
+<script>
+// Cada respuesta tiene palabras clave; gana la que tenga más coincidencias con la duda.
+const RESPUESTAS = [
+  { claves: ["hola", "buenas", "saludo", "teus", "quien eres"], chip: null,
+    texto: "¡Hola! Soy Teus, el gasolinero de este proyecto. Pregúntame lo que quieras sobre el trabajo de Luis." },
+  { claves: ["pregunta", "investiga", "objetivo", "de que trata", "trata"], chip: "¿Cuál es la pregunta?",
+    texto: "Luis quiere saber si las gasolineras vecinas de Puebla (a 2 km o menos) cambian su precio juntas más que las lejanas (a más de 5 km), y si suben el precio más rápido de lo que lo bajan. Usa diésel y premium, de enero de 2024 a septiembre de 2026." },
+  { claves: ["colusion", "tacita", "acuerdo", "coludir", "coordin"], chip: "¿Qué es colusión tácita?",
+    texto: "Es cuando las gasolineras mantienen el precio alto sin hablarse. Ninguna baja, porque si baja, la otra también baja y las dos pierden. Es como dos tienditas frente a frente que nunca hacen descuento." },
+  { claves: ["delta", "δ", "modelo", "juego", "repetid", "futuro", "bertrand"], chip: "¿Qué dice el modelo?",
+    texto: "Es un juego repetido. Bajar el precio te da más clientes hoy, pero luego la otra baja y ganan menos para siempre. δ mide cuánto le importa el futuro a la gasolinera: con δ alto, no le conviene bajar y el precio se queda arriba del costo." },
+  { claves: ["datos", "fuente", "cne", "cuantas", "estaciones", "observaciones", "periodo"], chip: "¿Qué datos usa?",
+    texto: "Precios diarios de la CNE: 478 estaciones de diésel y 592 de premium en el estado de Puebla, más el precio de la terminal (TAR) de Puebla. Son más de 900 mil observaciones de 2024 a 2026." },
+  { claves: ["sincron", "vecina", "lejana", "juntas", "copian", "pares"], chip: "¿Qué es la sincronía?",
+    texto: "Es qué tanto una gasolinera acompaña los cambios de precio de la otra, en la misma dirección y el mismo día o ±1. En premium, las vecinas lo hacen 18.5 % de las veces y las lejanas 16.7 %. En diésel, 13.3 % contra 12.6 %. Las vecinas se copian solo un poco más." },
+  { claves: ["asimetr", "cohete", "pluma", "traslado", "subida", "bajada", "suben", "bajan"], chip: "¿Qué es la asimetría?",
+    texto: "Que suben como cohete 🚀 y bajan como pluma 🪶. En diésel, dos semanas después de que sube la terminal ya pasó el 54.4 % al público; cuando baja, solo el 12.4 %." },
+  { claves: ["negativo", "20.6", "-20", "premium subio", "subio aunque"], chip: "¿Por qué hay un traslado negativo?",
+    texto: "En premium, después de que bajó la terminal, el precio al público subió: 20.6 centavos por cada peso que bajó la terminal, a las 2 semanas. Puede ser una tendencia general al alza de esos meses, por eso Luis no lo toma como prueba." },
+  { claves: ["conclusion", "resultado", "encontr", "hallazgo", "prueba", "demuestra", "entonces"], chip: "¿Qué concluye?",
+    texto: "La asimetría es fuerte y la sincronía es débil. Los datos muestran patrones compatibles con colusión tácita, pero no prueban un acuerdo." },
+  { claves: ["inventario", "caro", "otra explicacion", "alternativ"], chip: "¿Y si es por inventario?",
+    texto: "Puede ser: tardan en bajar porque venden gasolina que compraron caro. Pero el inventario se acaba, y a 4 semanas de una bajada el precio de diésel todavía no baja (−0.3 %). El inventario solo no lo explica bien; con más tiempo, Luis mediría de 8 a 12 semanas." },
+  { claves: ["500", "1 km", "metros", "robustez", "distancia", "umbral de 2"], chip: "¿Y con 500 metros?",
+    texto: "Luis lo probó. En diésel la diferencia crece mientras más cerca están (+2.7 puntos a 500 m), pero solo hay 30 pares. En premium no hay patrón claro. Con cualquier distancia la diferencia es menor a 3 puntos." },
+  { claves: ["capital", "municipio", "todo el estado", "por que puebla"], chip: "¿Por qué solo la capital?",
+    texto: "El proyecto pide la sincronía en un municipio. La capital tiene 185 gasolineras con coordenadas, así que hay muchos pares vecinos y lejanos. La asimetría sí usa todo el estado, porque no necesita pares." },
+  { claves: ["lejanas", "comparar", "comparas", "terminal", "costo"], chip: null,
+    texto: "Las lejanas tienen el mismo costo, porque todas compran a la misma terminal, pero no compiten entre sí. Si las vecinas se mueven juntas más que las lejanas, esa diferencia no la explica el costo." },
+  { claves: ["10 centavos", "umbral", "cambio de precio", "centavo"], chip: null,
+    texto: "Un cambio cuenta si es de 10 centavos o más. Con 1 centavo entrarían redondeos que son ruido, y la sincronía bajaría para vecinas y lejanas por igual." },
+  { claves: ["filtro", "atipic", "5 pesos", "error", "captura", "limpi"], chip: null,
+    texto: "Se quitaron los precios a más de 5 pesos de la mediana de su estación, porque son errores de captura: 30 en premium y 15 en diésel." },
+  { claves: ["dueno", "razon social", "misma empresa", "grupo"], chip: null,
+    texto: "Vecinas del mismo dueño cambian juntas sin colusión. Sin esos pares, en premium queda 17.6 % contra 16.0 %: casi igual." },
+  { claves: ["limitacion", "problema", "debil", "falla", "no puede"], chip: "¿Qué limitaciones tiene?",
+    texto: "Mismo dueño, costo común de la terminal, inventarios, días sin reporte y que no hay prueba estadística de la diferencia de sincronía. Por eso no prueba un acuerdo." },
+  { claves: ["diesel", "por que diesel", "premium", "combustible", "regular"], chip: null,
+    texto: "Diésel y premium son los que más cambian de precio. El diésel además mueve camiones y transporte, así que su precio llega a casi todo lo que compras." },
+  { claves: ["codigo", "repo", "github", "script", "reproduc"], chip: null,
+    texto: "Todo está en github.com/a01739004-cmyk/proyecto-m5. Las cifras salen de analisis/01_analisis.py y la prueba de distancia de analisis/03_robustez_distancia.py." },
+  { claves: ["gracias", "adios", "bye", "chao"], chip: null,
+    texto: "¡De nada! Aquí estaré cargando gasolina ⛽." },
+];
+
+const normalizar = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const panel = document.getElementById("teus-panel");
+const chat = document.getElementById("teus-chat");
+const cuerpo = document.getElementById("teus-cuerpo");
+
+function decir(texto, quien) {
+  const p = document.createElement("p");
+  p.className = "msg " + quien;
+  p.textContent = texto;
+  p.style.margin = 0;
+  chat.appendChild(p);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function responder(duda, elegida) {
+  decir(duda, "yo");
+  const d = normalizar(duda);
+  let mejor = elegida || null, puntos = 0;
+  if (!elegida) for (const r of RESPUESTAS) {
+    const n = r.claves.filter(c => d.includes(normalizar(c))).length;
+    if (n > puntos) { mejor = r; puntos = n; }
+  }
+  // Teus brinca mientras contesta y luego vuelve a explicar
+  cuerpo.style.setProperty("--sprite", "url(presentacion/teus/Teus_gas_sprite_05_salta.png)");
+  setTimeout(() => {
+    decir(mejor ? mejor.texto : "Uy, esa no me la sé. Mejor pregúntale a Luis en la defensa 😉. Prueba con una de las preguntas de abajo.", "teus");
+    cuerpo.style.setProperty("--sprite", "url(presentacion/teus/Teus_gas_sprite_06_explica.png)");
+  }, 600);
+}
+
+for (const r of RESPUESTAS.filter(r => r.chip)) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = r.chip;
+  b.onclick = () => responder(r.chip, r);  // la pregunta sugerida va directo a su respuesta
+  document.getElementById("teus-chips").appendChild(b);
+}
+
+document.getElementById("teus-form").onsubmit = e => {
+  e.preventDefault();
+  const entrada = document.getElementById("teus-entrada");
+  if (entrada.value.trim()) responder(entrada.value.trim());
+  entrada.value = "";
+};
+cuerpo.onclick = () => { panel.hidden = !panel.hidden; };
+document.getElementById("teus-cerrar").onclick = () => { panel.hidden = true; };
+
+decir("¡Hola, Diego! Me da gusto ver que estás acá. 👋", "teus");
+decir("Soy Teus. Pregúntame lo que quieras del trabajo de Luis, o toca una pregunta.", "teus");
+</script>
 </body>
 </html>
