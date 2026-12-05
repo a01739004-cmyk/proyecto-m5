@@ -53,6 +53,8 @@ Métrica: la predicción se cumple si la sincronía promedio de vecinas es mayor
 
 ## Revisión cruzada
 
-**Revisó:**
+**Revisó:** Luis Gómez López con su agente (Claude Code), por indicación del profesor.
 
-Una ambigüedad que encontraste, una predicción que no te parece comprobable con los datos y una sugerencia.
+- **Ambigüedad:** la spec no dice qué hacer cuando los choques se enciman, por ejemplo, si la terminal sube una semana y baja la siguiente.
+- **Predicción no comprobable:** la predicción (a) no dice cuánto más se tienen que sincronizar las vecinas, así que no se sabe si la diferencia (18.5 % contra 16.7 %) es real o es azar.
+- **Sugerencia:** medir el traslado de 8 a 12 semanas para distinguir inventario de colusión.
