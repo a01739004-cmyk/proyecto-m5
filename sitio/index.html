@@ -6,44 +6,148 @@
 <title>Colusión en gasolina</title>
 <style>
   body { font-family: Georgia, serif; line-height: 1.6; max-width: 46rem; margin: 0 auto; padding: 2rem 1rem; color: #1c1c1c; background: #fdfdfb; }
-  h1, h2 { font-family: Helvetica, Arial, sans-serif; line-height: 1.25; }
+  h1, h2, h3 { font-family: Helvetica, Arial, sans-serif; line-height: 1.25; }
+  h1 { margin-bottom: 0.3rem; }
+  h2 { margin-top: 2.5rem; border-bottom: 2px solid #c0392b; padding-bottom: 0.2rem; }
+  .sub { color: #555; margin-top: 0; }
+  .pregunta { font-size: 1.15rem; border-left: 4px solid #c0392b; padding-left: 1rem; }
   figure { margin: 2rem 0; }
-  figure img { max-width: 100%; height: auto; }
+  figure img { max-width: 100%; height: auto; display: block; }
   figcaption, footer { font-size: 0.9rem; color: #555; }
+  table { border-collapse: collapse; width: 100%; font-family: Helvetica, Arial, sans-serif; font-size: 0.92rem; margin: 1rem 0; }
+  th, td { border-bottom: 1px solid #ddd; padding: 0.45rem 0.5rem; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { border-bottom: 2px solid #1c1c1c; }
+  .tabla { overflow-x: auto; }
+  .pendiente { background: #fff4d6; border: 1px dashed #c9a227; padding: 0.8rem 1rem; }
+  a { color: #2980b9; }
 </style>
 </head>
 <body>
 <header>
   <h1>Colusión en gasolina</h1>
-  <p>Tu nombre. Diciembre de 2026.</p>
+  <p class="sub">Luis Gómez López. Diciembre de 2026.</p>
+  <p class="sub">Presentación: <a href="presentacion/">diapositivas con mapa interactivo</a></p>
 </header>
 <main>
   <section>
     <h2>La pregunta</h2>
-    <p>Escribe aquí tu pregunta y por qué importa.</p>
+    <p class="pregunta">¿Las estaciones de Puebla a menos de 2 km entre sí cambian sus precios de diésel y premium el mismo día y en la misma dirección más que las estaciones a más de 5 km, y trasladan las subidas del precio en terminal más rápido que las bajadas, entre enero de 2024 y septiembre de 2026?</p>
+    <p>Si las gasolineras cercanas se coordinan sin hablarse, el precio queda arriba del costo y la diferencia la pagan quienes cargan diésel y premium. El diésel además mueve el transporte de carga y de pasajeros, así que su precio llega a casi todo lo que se compra.</p>
   </section>
+
   <section>
     <h2>El modelo</h2>
-    <p>Jugadores, decisiones, equilibrio y la predicción que vas a contrastar.</p>
+    <p>Uso juegos repetidos y colusión tácita, del Módulo 1.</p>
+    <ul>
+      <li><strong>Jugadores:</strong> dos gasolineras cercanas.</li>
+      <li><strong>Decisión:</strong> cada día, cada una pone su precio.</li>
+      <li><strong>Tentación:</strong> si una baja su precio, se lleva a los clientes de la otra. Pero luego la otra también baja y pierden las dos.</li>
+      <li><strong>Equilibrio:</strong> una gasolinera que solo piensa en hoy baja. Una que valora el futuro (factor de descuento δ alto) no baja, y ese es el equilibrio de colusión tácita.</li>
+      <li><strong>Referencia:</strong> con competencia (Bertrand) el precio baja hasta el costo; con colusión queda arriba.</li>
+    </ul>
+    <p><strong>Predicción.</strong> Si hay colusión tácita:</p>
+    <ul>
+      <li>(a) Las vecinas se sincronizan más que las lejanas.</li>
+      <li>(b) Las subidas de la terminal se trasladan al público más rápido que las bajadas.</li>
+    </ul>
+    <p>Me contradiría que las vecinas se sincronicen igual o menos que las lejanas, o que las bajadas se trasladen igual o más rápido que las subidas.</p>
   </section>
+
   <section>
     <h2>Los datos</h2>
-    <p>Qué datos usas, de qué periodo y qué filtros aplicaste.</p>
-  </section>
-  <section>
-    <h2>Resultados</h2>
+    <p>Uso el precio diario de cada gasolinera del estado de Puebla y el precio de venta en la terminal de almacenamiento (TAR) de Puebla, del 1 de enero de 2024 al 30 de septiembre de 2026. Ambos vienen de la Comisión Nacional de Energía (CNE).</p>
+    <div class="tabla">
+    <table>
+      <thead><tr><th></th><th>Diésel</th><th>Premium</th></tr></thead>
+      <tbody>
+        <tr><td>Estaciones</td><td>478</td><td>592</td></tr>
+        <tr><td>Municipios</td><td>113</td><td>99</td></tr>
+        <tr><td>Observaciones (estación-día)</td><td>421,091</td><td>520,816</td></tr>
+        <tr><td>Precios atípicos quitados</td><td>15</td><td>30</td></tr>
+        <tr><td>Cambios de precio de 10 centavos o más</td><td>18,931</td><td>22,281</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p><strong>Cómo medí cada cosa:</strong></p>
+    <ul>
+      <li><strong>Filtro:</strong> quito los precios a más de 5 pesos de la mediana de su estación, porque son errores de captura.</li>
+      <li><strong>Cambio de precio:</strong> una diferencia de 10 centavos o más respecto al día anterior.</li>
+      <li><strong>Vecinas:</strong> pares de estaciones del municipio de Puebla a 2 km o menos en línea recta. <strong>Lejanas:</strong> pares del mismo municipio a más de 5 km.</li>
+      <li><strong>Sincronía de un par:</strong> de los cambios de la estación A, la fracción que B acompaña en la misma dirección el mismo día o un día antes o después. La promedio con la de B hacia A.</li>
+      <li><strong>Choque de la terminal:</strong> un cambio semanal del precio en terminal de 20 centavos o más.</li>
+      <li><strong>Traslado:</strong> cuánto cambió el precio promedio de todas las estaciones del estado en las semanas siguientes, como fracción del choque. Un traslado de 1 significa que el choque pasó completo al público.</li>
+    </ul>
     <figure>
-      <!-- <img src="figuras/nombre_de_tu_figura.png" alt="Describe la figura"> -->
-      <figcaption>Qué muestra la figura, en una oración.</figcaption>
+      <img src="figuras/mapa_estaciones_puebla.png" alt="Mapa de las gasolineras de Puebla capital; cada línea roja une dos estaciones a 2 km o menos.">
+      <figcaption>Gasolineras de Puebla capital. Cada línea roja une un par de vecinas (2 km o menos); son los pares que comparo contra los que están a más de 5 km.</figcaption>
     </figure>
   </section>
+
+  <section>
+    <h2>Resultados</h2>
+
+    <h3>1. El precio al público y el precio en terminal</h3>
+    <figure>
+      <img src="figuras/contexto_precio_vs_tar.png" alt="Precio promedio al público y precio en terminal, diésel y premium, 2024 a 2026, en pesos por litro.">
+      <figcaption>Precio promedio al público (azul oscuro) y precio en la terminal de Puebla (gris), en pesos por litro. En la primera mitad de 2025 la terminal bajó y el precio al público casi no se movió.</figcaption>
+    </figure>
+
+    <h3>2. Sincronía: vecinas contra lejanas</h3>
+    <figure>
+      <img src="figuras/sincronia_vecinas_vs_lejanas.png" alt="Barras de sincronía promedio de pares vecinos y lejanos, diésel y premium.">
+      <figcaption>Fracción de los cambios de precio que la otra estación del par acompaña en la misma dirección (mismo día o ±1). Las vecinas están arriba de las lejanas en los dos combustibles, pero por menos de 2 puntos.</figcaption>
+    </figure>
+    <div class="tabla">
+    <table>
+      <thead><tr><th>Sincronía promedio</th><th>Vecinas</th><th>Lejanas</th></tr></thead>
+      <tbody>
+        <tr><td>Diésel, todos los pares</td><td>13.3 % (341 pares)</td><td>12.6 % (3,675 pares)</td></tr>
+        <tr><td>Diésel, sin pares del mismo dueño</td><td>13.3 % (341)</td><td>12.6 % (3,667)</td></tr>
+        <tr><td>Premium, todos los pares</td><td>18.5 % (1,186 pares)</td><td>16.7 % (10,853 pares)</td></tr>
+        <tr><td>Premium, sin pares del mismo dueño</td><td>17.6 % (1,169)</td><td>16.0 % (10,702)</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>3. Asimetría: subidas contra bajadas</h3>
+    <figure>
+      <img src="figuras/asimetria_subidas_bajadas.png" alt="Traslado acumulado al público de 0 a 4 semanas después de subidas y bajadas de la terminal, diésel y premium.">
+      <figcaption>Fracción del choque de la terminal que llegó al precio al público, semana por semana. Rojo: después de una subida; azul: después de una bajada. La línea punteada (1) es un traslado completo.</figcaption>
+    </figure>
+    <div class="tabla">
+    <table>
+      <thead><tr><th>Traslado</th><th>A 2 semanas</th><th>A 4 semanas</th></tr></thead>
+      <tbody>
+        <tr><td>Diésel, 38 subidas</td><td>54.4 %</td><td>69.1 %</td></tr>
+        <tr><td>Diésel, 32 bajadas</td><td>12.4 %</td><td>−0.3 %</td></tr>
+        <tr><td>Premium, 34 subidas</td><td>58.1 %</td><td>99.0 %</td></tr>
+        <tr><td>Premium, 31 bajadas</td><td>−20.6 %</td><td>−29.8 %</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Un traslado negativo después de una bajada quiere decir que el precio al público subió aunque la terminal bajó.</p>
+  </section>
+
+  <section>
+    <h2>Conclusión</h2>
+    <p class="pendiente">[Luis: escribe aquí tu conclusión con tus palabras, de 3 a 5 oraciones. Contesta: ¿se cumplió la predicción (a)? ¿Se cumplió la (b)? ¿Qué puedes afirmar y qué no?]</p>
+  </section>
+
   <section>
     <h2>Limitaciones</h2>
-    <p>Qué no pueden decir estos datos y qué otra explicación daría la misma figura.</p>
+    <ul>
+      <li><strong>Mismo dueño:</strong> vecinas de la misma razón social cambian juntas sin colusión; por eso reporto la sincronía con y sin esos pares.</li>
+      <li><strong>Costo común:</strong> todas compran a la misma terminal; los pares lejanos, con el mismo costo, controlan esto solo en parte.</li>
+      <li><strong>Inventarios:</strong> tardar en bajar por vender combustible comprado caro también produce asimetría.</li>
+      <li><strong>Datos:</strong> los precios los reportan las estaciones; un día sin reporte no es un día sin cambio.</li>
+      <li>Los datos muestran patrones compatibles con colusión tácita, pero no prueban un acuerdo.</li>
+    </ul>
   </section>
 </main>
 <footer>
-  <p>Fuentes: cita aquí los datos. Código: liga a tu repositorio de GitHub.</p>
+  <p><strong>Fuentes.</strong> Comisión Nacional de Energía (CNE), datos abiertos de precios de gasolinas y diésel: premium, edición de septiembre de 2026; diésel, edición de octubre de 2026 (<code>H_pl_exp_pre_dia.xlsx</code> y <code>PrecioDeVentaEnTAR.csv</code>), con autorización del profesor. Coordenadas: servicio de precios vigentes de la CNE.</p>
+  <p><strong>Código.</strong> <a href="https://github.com/a01739004-cmyk/proyecto-m5">github.com/a01739004-cmyk/proyecto-m5</a>. Todas las cifras y figuras salen de <code>analisis/01_analisis.py</code>; la descarga de diésel, de <code>analisis/00_descargar_diesel.py</code>.</p>
 </footer>
 </body>
 </html>
