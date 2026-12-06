@@ -15,6 +15,7 @@ RES = Path(__file__).resolve().parent / "resultados"
 UMBRALES_KM = [0.5, 1, 2]
 
 pares = pd.read_csv(RES / "sincronia_pares.csv")
+pares = pares[pares.periodo == "completo"]
 filas = []
 for producto, g in pares.groupby("producto"):
     lejanas = g[g.tipo == "Lejanas"]
