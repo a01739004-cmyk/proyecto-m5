@@ -84,19 +84,30 @@
         <tr><td>Municipios</td><td>113</td><td>99</td></tr>
         <tr><td>Observaciones (estación-día)</td><td>421,091</td><td>520,816</td></tr>
         <tr><td>Precios atípicos quitados</td><td>15</td><td>30</td></tr>
-        <tr><td>Cambios de precio de 10 centavos o más</td><td>18,931</td><td>22,281</td></tr>
+        <tr><td>Cambios de precio de 10 centavos o más</td><td>18,446</td><td>21,849</td></tr>
+        <tr><td>Cambios descartados por venir después de un hueco</td><td>485</td><td>432</td></tr>
       </tbody>
     </table>
     </div>
     <p><strong>Cómo medí cada cosa:</strong></p>
     <ul>
       <li><strong>Filtro:</strong> quito los precios a más de 5 pesos de la mediana de su estación, porque son errores de captura.</li>
-      <li><strong>Cambio de precio:</strong> una diferencia de 10 centavos o más respecto al día anterior.</li>
-      <li><strong>Vecinas:</strong> pares de estaciones del municipio de Puebla a 2 km o menos en línea recta. <strong>Lejanas:</strong> pares del mismo municipio a más de 5 km.</li>
+      <li><strong>Cambio de precio:</strong> una diferencia de 10 centavos o más respecto a la observación anterior, siempre que esa observación sea de hace 2 días o menos. Si hay un hueco más largo, no se sabe qué día cambió el precio y el cambio no se cuenta.</li>
+      <li><strong>Vecinas:</strong> pares de estaciones del municipio de Puebla a 2 km o menos en línea recta. <strong>Lejanas:</strong> pares del mismo municipio a más de 5 km. Excluyo los pares a menos de 50 m, que pueden ser la misma estación con dos permisos.</li>
       <li><strong>Sincronía de un par:</strong> de los cambios de la estación A, la fracción que B acompaña en la misma dirección el mismo día o un día antes o después. La promedio con la de B hacia A.</li>
       <li><strong>Choque de la terminal:</strong> un cambio semanal del precio en terminal de 20 centavos o más.</li>
       <li><strong>Traslado:</strong> cuánto cambió el precio promedio de todas las estaciones del estado en las semanas siguientes, como fracción del choque. Un traslado de 1 significa que el choque pasó completo al público.</li>
     </ul>
+    <p><strong>Ajustes por la adenda del 30 de noviembre</strong> (<code>datos/ADENDA.md</code>):</p>
+    <ul>
+      <li><strong>Dos periodos.</strong> Desde inicios de 2025 hay un acuerdo para vender la regular a menos de 24 pesos, y desde marzo de 2025 el precio en terminal de regular y premium casi no cambia. Además del periodo completo, reporto la sincronía y la asimetría antes y después del 1 de marzo de 2025.</li>
+      <li><strong>Huecos en los reportes:</strong> regla de 2 días, descrita arriba.</li>
+      <li><strong>Misma estación con dos permisos:</strong> excluyo los pares a menos de 50 m.</li>
+      <li><strong>Razón social:</strong> no es la marca ni el grupo, así que reporto aparte los pares con la misma razón social.</li>
+      <li><strong>Errores de captura</strong> (por ejemplo, premium a 15.39 pesos): la regla de 5 pesos de la mediana los quita.</li>
+      <li><strong>Diferencia entre precio al público y terminal:</strong> no la llamo margen, porque no está confirmado qué impuestos incluye el precio en terminal.</li>
+    </ul>
+    <p>Además, para saber si las diferencias pueden ser azar (una ambigüedad que señaló la revisión cruzada de la spec), agregué dos pruebas que no estaban en la spec: una prueba de permutación para la sincronía y un intervalo bootstrap para la asimetría, ambas con 10,000 repeticiones y semilla fija.</p>
     <figure>
       <img src="figuras/mapa_estaciones_puebla.png" alt="Mapa de las gasolineras de Puebla capital; cada línea roja une dos estaciones a 2 km o menos.">
       <figcaption>Gasolineras de Puebla capital. Cada línea roja une un par de vecinas (2 km o menos); son los pares que comparo contra los que están a más de 5 km. Fuente: coordenadas de estaciones de la CNE; cálculos propios en <code>analisis/01_analisis.py</code>.</figcaption>
@@ -109,7 +120,7 @@
     <h3>1. El precio al público y el precio en terminal</h3>
     <figure>
       <img src="figuras/contexto_precio_vs_tar.png" alt="Precio promedio al público y precio en terminal, diésel y premium, 2024 a 2026, en pesos por litro.">
-      <figcaption>Precio promedio al público (azul oscuro) y precio en la terminal de Puebla (gris), en pesos por litro. En la primera mitad de 2025 la terminal bajó y el precio al público casi no se movió. Fuente: CNE, precios diarios por estación y precio en terminal; cálculos propios en <code>analisis/01_analisis.py</code>.</figcaption>
+      <figcaption>Precio promedio al público (azul oscuro) y precio en la terminal de Puebla (gris), en pesos por litro. La línea punteada marca el 1 de marzo de 2025: desde ahí la terminal de premium cambia mucho menos (en diésel sigue moviéndose). En la primera mitad de 2025 la terminal bajó y el precio al público casi no se movió. Fuente: CNE, precios diarios por estación y precio en terminal; cálculos propios en <code>analisis/01_analisis.py</code>.</figcaption>
     </figure>
 
     <h3>2. Sincronía: vecinas contra lejanas</h3>
@@ -121,22 +132,34 @@
     <table>
       <thead><tr><th>Sincronía promedio</th><th>Vecinas</th><th>Lejanas</th></tr></thead>
       <tbody>
-        <tr><td>Diésel, todos los pares</td><td>13.3 % (341 pares)</td><td>12.6 % (3,675 pares)</td></tr>
-        <tr><td>Diésel, sin pares del mismo dueño</td><td>13.3 % (341)</td><td>12.6 % (3,667)</td></tr>
-        <tr><td>Premium, todos los pares</td><td>18.5 % (1,186 pares)</td><td>16.7 % (10,853 pares)</td></tr>
-        <tr><td>Premium, sin pares del mismo dueño</td><td>17.6 % (1,169)</td><td>16.0 % (10,702)</td></tr>
+        <tr><td>Diésel, todos los pares</td><td>13.0 % (339 pares)</td><td>12.6 % (3,597 pares)</td></tr>
+        <tr><td>Diésel, sin pares de la misma razón social</td><td>13.0 % (339)</td><td>12.6 % (3,589)</td></tr>
+        <tr><td>Premium, todos los pares</td><td>18.4 % (1,170 pares)</td><td>16.6 % (10,769 pares)</td></tr>
+        <tr><td>Premium, sin pares de la misma razón social</td><td>17.5 % (1,153)</td><td>15.9 % (10,619)</td></tr>
       </tbody>
     </table>
     </div>
+
+    <p><strong>¿Es azar?</strong> La prueba de permutación revuelve 10,000 veces las etiquetas "vecina" y "lejana" entre los pares y cuenta qué tan seguido sale una diferencia igual o mayor que la observada. Lo hago por periodo, como pide la adenda.</p>
+    <div class="tabla">
+    <table>
+      <thead><tr><th>Vecinas − lejanas (p-valor)</th><th>Antes de marzo 2025</th><th>Desde marzo 2025</th><th>Periodo completo</th></tr></thead>
+      <tbody>
+        <tr><td>Diésel</td><td>10.7 % contra 10.4 %: +0.3 puntos (p = 0.34)</td><td>14.6 % contra 14.3 %: +0.3 puntos (p = 0.33)</td><td>+0.4 puntos (p = 0.22)</td></tr>
+        <tr><td>Premium</td><td>16.7 % contra 14.9 %: +1.8 puntos (p &lt; 0.001)</td><td>19.4 % contra 18.1 %: +1.3 puntos (p = 0.002)</td><td>+1.7 puntos (p &lt; 0.001)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>En premium la diferencia es pequeña pero difícil de atribuir al azar, y aparece en los dos periodos. En diésel no se distingue del azar. La sincronía sube en los dos grupos después de marzo de 2025, lo que es consistente con un factor común a todas las estaciones y no con algo exclusivo de las vecinas. El p-valor supone pares independientes, pero una misma estación aparece en muchos pares, así que la incertidumbre real es mayor que la que indica.</p>
 
     <p><strong>Prueba de robustez.</strong> Esta prueba no estaba en la spec: cambié la distancia que define a las vecinas para ver si la sincronía crece cuando las estaciones están más cerca. Las lejanas siguen siendo los pares a más de 5 km.</p>
     <div class="tabla">
     <table>
       <thead><tr><th>Vecinas a…</th><th>Diésel: vecinas contra lejanas</th><th>Premium: vecinas contra lejanas</th></tr></thead>
       <tbody>
-        <tr><td>500 m</td><td>15.3 % contra 12.6 % (+2.7 puntos; 30 pares)</td><td>17.5 % contra 16.7 % (+0.8 puntos; 75 pares)</td></tr>
-        <tr><td>1 km</td><td>13.8 % contra 12.6 % (+1.1 puntos; 101 pares)</td><td>19.2 % contra 16.7 % (+2.5 puntos; 307 pares)</td></tr>
-        <tr><td>2 km (original)</td><td>13.3 % contra 12.6 % (+0.7 puntos; 341 pares)</td><td>18.5 % contra 16.7 % (+1.7 puntos; 1,186 pares)</td></tr>
+        <tr><td>500 m</td><td>14.8 % contra 12.6 % (+2.1 puntos; 30 pares)</td><td>17.6 % contra 16.6 % (+1.0 puntos; 74 pares)</td></tr>
+        <tr><td>1 km</td><td>13.5 % contra 12.6 % (+0.8 puntos; 101 pares)</td><td>19.1 % contra 16.6 % (+2.5 puntos; 303 pares)</td></tr>
+        <tr><td>2 km (original)</td><td>13.0 % contra 12.6 % (+0.4 puntos; 339 pares)</td><td>18.4 % contra 16.6 % (+1.7 puntos; 1,170 pares)</td></tr>
       </tbody>
     </table>
     </div>
@@ -159,11 +182,24 @@
     </table>
     </div>
     <p>Un traslado negativo después de una bajada quiere decir que el precio al público subió aunque la terminal bajó.</p>
+    <p><strong>¿Es azar?</strong> Remuestreé 10,000 veces los choques (bootstrap) y recalculé la diferencia entre el traslado tras subidas y tras bajadas a las 2 semanas. En diésel es de 42.0 puntos, con un intervalo de 95 % de 4.1 a 97.2. En premium es de 78.7 puntos, con un intervalo de 39.2 a 125.9. Ninguno de los dos intervalos incluye el cero, aunque el de diésel es amplio.</p>
+    <div class="tabla">
+    <table>
+      <thead><tr><th>Traslado a 2 semanas (choques)</th><th>Antes de marzo 2025</th><th>Desde marzo 2025</th></tr></thead>
+      <tbody>
+        <tr><td>Diésel, subidas</td><td>29.2 % (19)</td><td>79.5 % (19)</td></tr>
+        <tr><td>Diésel, bajadas</td><td>−3.1 % (14)</td><td>24.5 % (18)</td></tr>
+        <tr><td>Premium, subidas</td><td>26.3 % (20)</td><td>103.5 % (14)</td></tr>
+        <tr><td>Premium, bajadas</td><td>−16.0 % (17)</td><td>−26.2 % (14)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>La asimetría aparece en los dos periodos. Después de marzo de 2025 hay solo 14 a 19 choques por grupo, y en premium las subidas pasan más del 100 %: el precio al público subió más que la terminal, así que en ese periodo influyen otros factores además del choque.</p>
   </section>
 
   <section>
     <h2>Conclusión</h2>
-    <p>Las vecinas cambian juntas un poco más que las lejanas (18.5&nbsp;% contra 16.7&nbsp;% en premium). Las subidas se trasladan más rápido que las bajadas: en diésel, a las 2 semanas, 54.4&nbsp;% contra 12.4&nbsp;%. La asimetría es fuerte y la sincronía es débil. Esto no prueba un acuerdo, porque las gasolineras pueden tardar en bajar por tener inventario comprado caro.</p>
+    <p>Las vecinas cambian juntas un poco más que las lejanas (18.4&nbsp;% contra 16.6&nbsp;% en premium). Las subidas se trasladan más rápido que las bajadas: en diésel, a las 2 semanas, 54.4&nbsp;% contra 12.4&nbsp;%. La asimetría es fuerte y la sincronía es débil. Esto no prueba un acuerdo, porque las gasolineras pueden tardar en bajar por tener inventario comprado caro.</p>
   </section>
 
   <section>
@@ -173,13 +209,17 @@
       <li><strong>Costo común:</strong> todas compran a la misma terminal; los pares lejanos, con el mismo costo, controlan esto solo en parte.</li>
       <li><strong>Inventarios:</strong> tardar en bajar por vender combustible comprado caro también produce asimetría.</li>
       <li><strong>Datos:</strong> los precios los reportan las estaciones; un día sin reporte no es un día sin cambio.</li>
+      <li><strong>Acuerdo de la regular:</strong> desde 2025 hay un acuerdo para vender la regular a menos de 24 pesos. Puede influir en cómo se fijan diésel y premium; por eso separo antes y después de marzo de 2025, pero no analizo la regular.</li>
+      <li><strong>Pares no independientes:</strong> una estación aparece en muchos pares, así que el p-valor de la permutación es optimista.</li>
+      <li><strong>Pocos choques:</strong> hay de 31 a 38 choques por grupo en todo el periodo y de 14 a 20 por periodo, así que los intervalos son amplios.</li>
+      <li><strong>Precio en terminal:</strong> no está confirmado qué impuestos incluye, así que la diferencia con el precio al público no es un margen.</li>
       <li>Los datos muestran patrones compatibles con colusión tácita, pero no prueban un acuerdo.</li>
     </ul>
   </section>
 </main>
 <footer>
-  <p><strong>Fuentes.</strong> Comisión Nacional de Energía (CNE), datos abiertos de precios de gasolinas y diésel: premium, edición de septiembre de 2026; diésel, edición de octubre de 2026 (<code>H_pl_exp_pre_dia.xlsx</code> y <code>PrecioDeVentaEnTAR.csv</code>), con autorización del profesor. Coordenadas: servicio de precios vigentes de la CNE.</p>
-  <p><strong>Código.</strong> <a href="https://github.com/a01739004-cmyk/proyecto-m5">github.com/a01739004-cmyk/proyecto-m5</a>. Todas las cifras y figuras salen de <code>analisis/01_analisis.py</code> y la prueba de robustez de <code>analisis/03_robustez_distancia.py</code>; la descarga de diésel, de <code>analisis/00_descargar_diesel.py</code>.</p>
+  <p><strong>Fuentes.</strong> Comisión Nacional de Energía (CNE), datos abiertos de precios de gasolinas y diésel: premium, edición de septiembre de 2026; diésel, edición de octubre de 2026 (<code>H_pl_exp_pre_dia.xlsx</code> y <code>PrecioDeVentaEnTAR.csv</code>), con autorización del profesor. Coordenadas: servicio de precios vigentes de la CNE. Avisos sobre los datos: adenda del proyecto del 30 de noviembre de 2026 (<code>datos/ADENDA.md</code>).</p>
+  <p><strong>Código.</strong> <a href="https://github.com/a01739004-cmyk/proyecto-m5">github.com/a01739004-cmyk/proyecto-m5</a>. Todas las cifras y figuras salen de <code>analisis/01_analisis.py</code> la prueba de robustez de <code>analisis/03_robustez_distancia.py</code> y las pruebas de azar de <code>analisis/04_pruebas_estadisticas.py</code> (semilla 20261205); la descarga de diésel, de <code>analisis/00_descargar_diesel.py</code>.</p>
 </footer>
 
 <!-- Teus: responde dudas del trabajo con respuestas escritas aquí (sin internet ni inteligencia artificial) -->
@@ -210,7 +250,7 @@ const RESPUESTAS = [
   { claves: ["datos", "fuente", "cne", "cuantas", "estaciones", "observaciones", "periodo"], chip: "¿Qué datos usa?",
     texto: "Precios diarios de la CNE: 478 estaciones de diésel y 592 de premium en el estado de Puebla, más el precio de la terminal (TAR) de Puebla. Son más de 900 mil observaciones de 2024 a 2026." },
   { claves: ["sincron", "vecina", "lejana", "juntas", "copian", "pares"], chip: "¿Qué es la sincronía?",
-    texto: "Es qué tanto una gasolinera acompaña los cambios de precio de la otra, en la misma dirección y el mismo día o ±1. En premium, las vecinas lo hacen 18.5 % de las veces y las lejanas 16.7 %. En diésel, 13.3 % contra 12.6 %. Las vecinas se copian solo un poco más." },
+    texto: "Es qué tanto una gasolinera acompaña los cambios de precio de la otra, en la misma dirección y el mismo día o ±1. En premium, las vecinas lo hacen 18.4 % de las veces y las lejanas 16.6 %; esa diferencia difícilmente es azar (p < 0.001). En diésel, 13.0 % contra 12.6 %, y ahí no se distingue del azar (p = 0.22). Las vecinas se copian solo un poco más." },
   { claves: ["asimetr", "cohete", "pluma", "traslado", "subida", "bajada", "suben", "bajan"], chip: "¿Qué es la asimetría?",
     texto: "Que suben como cohete 🚀 y bajan como pluma 🪶. En diésel, dos semanas después de que sube la terminal ya pasó el 54.4 % al público; cuando baja, solo el 12.4 %." },
   { claves: ["negativo", "20.6", "-20", "premium subio", "subio aunque"], chip: "¿Por qué hay un traslado negativo?",
@@ -220,7 +260,7 @@ const RESPUESTAS = [
   { claves: ["inventario", "caro", "otra explicacion", "alternativ"], chip: "¿Y si es por inventario?",
     texto: "Puede ser: tardan en bajar porque venden gasolina que compraron caro. Pero el inventario se acaba, y a 4 semanas de una bajada el precio de diésel todavía no baja (−0.3 %). El inventario solo no lo explica bien; con más tiempo, Luis mediría de 8 a 12 semanas." },
   { claves: ["500", "1 km", "metros", "robustez", "distancia", "umbral de 2"], chip: "¿Y con 500 metros?",
-    texto: "Luis lo probó. En diésel la diferencia crece mientras más cerca están (+2.7 puntos a 500 m), pero solo hay 30 pares. En premium no hay patrón claro. Con cualquier distancia la diferencia es menor a 3 puntos." },
+    texto: "Luis lo probó. En diésel la diferencia crece mientras más cerca están (+2.1 puntos a 500 m), pero solo hay 30 pares. En premium no hay patrón claro. Con cualquier distancia la diferencia es menor a 3 puntos." },
   { claves: ["capital", "municipio", "todo el estado", "por que puebla"], chip: "¿Por qué solo la capital?",
     texto: "El proyecto pide la sincronía en un municipio. La capital tiene 185 gasolineras con coordenadas, así que hay muchos pares vecinos y lejanos. La asimetría sí usa todo el estado, porque no necesita pares." },
   { claves: ["lejanas", "comparar", "comparas", "terminal", "costo"], chip: null,
@@ -230,9 +270,13 @@ const RESPUESTAS = [
   { claves: ["filtro", "atipic", "5 pesos", "error", "captura", "limpi"], chip: null,
     texto: "Se quitaron los precios a más de 5 pesos de la mediana de su estación, porque son errores de captura: 30 en premium y 15 en diésel." },
   { claves: ["dueno", "razon social", "misma empresa", "grupo"], chip: null,
-    texto: "Vecinas del mismo dueño cambian juntas sin colusión. Sin esos pares, en premium queda 17.6 % contra 16.0 %: casi igual." },
+    texto: "Vecinas del mismo dueño cambian juntas sin colusión. Sin esos pares, en premium queda 17.5 % contra 15.9 %: casi igual." },
   { claves: ["limitacion", "problema", "debil", "falla", "no puede"], chip: "¿Qué limitaciones tiene?",
-    texto: "Mismo dueño, costo común de la terminal, inventarios, días sin reporte y que no hay prueba estadística de la diferencia de sincronía. Por eso no prueba un acuerdo." },
+    texto: "Mismo dueño, costo común de la terminal, inventarios, el acuerdo de la regular desde 2025, pares que no son independientes y pocos choques por periodo. Por eso no prueba un acuerdo." },
+  { claves: ["azar", "significativ", "p-valor", "p valor", "permutacion", "bootstrap", "intervalo", "estadistic"], chip: "¿Puede ser azar?",
+    texto: "Luis lo probó. Sincronía: en premium la diferencia casi nunca sale revolviendo los pares al azar (p < 0.001); en diésel sí sale seguido (p = 0.22). Asimetría: con bootstrap, la diferencia entre subidas y bajadas a 2 semanas es de 42 puntos en diésel (de 4 a 97) y 79 en premium (de 39 a 126); ningún intervalo incluye el cero." },
+  { claves: ["adenda", "marzo", "2025", "acuerdo", "24 pesos", "periodo"], chip: "¿Qué cambió con la adenda?",
+    texto: "La adenda avisa que desde 2025 hay un acuerdo para vender la regular a menos de 24 pesos y que desde marzo de 2025 la terminal casi no cambia. Luis separó antes y después de marzo de 2025: la asimetría aparece en los dos periodos y la diferencia de sincronía en premium también. Además quitó cambios después de huecos y pares a menos de 50 m." },
   { claves: ["diesel", "por que diesel", "premium", "combustible", "regular"], chip: null,
     texto: "Diésel y premium son los que más cambian de precio. El diésel además mueve camiones y transporte, así que su precio llega a casi todo lo que compras." },
   { claves: ["codigo", "repo", "github", "script", "reproduc"], chip: null,

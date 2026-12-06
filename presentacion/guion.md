@@ -24,7 +24,7 @@ Las rojas son las de Puebla capital, donde comparo a las vecinas (2 km o menos) 
 
 ## Diapositiva 3: Historia de resultados (60 segundos)
 
-**Lee las cifras en este orden:** diésel (54.4 % de las subidas contra 12.4 % de las bajadas), premium (58.1 %, y tras las bajadas el precio siguió subiendo), sincronía (18.5 % de las vecinas contra 16.7 % de las lejanas) y lectura.
+**Lee las cifras en este orden:** diésel (54.4 % de las subidas contra 12.4 % de las bajadas), premium (58.1 %, y tras las bajadas el precio siguió subiendo), sincronía (18.4 % de las vecinas contra 16.6 % de las lejanas) y lectura.
 
 **Di:**
 "¿Esto es colusión? El modelo de juegos repetidos dice que si las gasolineras valoran el futuro, a ninguna le conviene ser la primera en bajar el precio, porque las demás la castigarían bajando también. Eso encaja con 'suben rápido, bajan lento'."
